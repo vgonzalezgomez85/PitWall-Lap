@@ -18,6 +18,15 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.1.0] — 2026-11-18
+
+### Añadido
+- **Vueltas estimadas de la manga.** En **Mi turno**, junto al tiempo restante, sale cuántas vueltas completarás en la manga en curso si mantienes tu media: vueltas hechas + tiempo restante ÷ media de la manga. La parte entera son las vueltas que caerán y el decimal pequeño, la coma con la que acabarías (p. ej. **≈ 71**,4). Aparece a partir de la 3.ª vuelta, para que la media ya sea fiable. Con PitWall siempre; con TicTac, si tienes configurada la duración de la manga.
+- **Seguimiento: diferencia de vueltas con cada seguido.** En la tarjeta de cada rival que sigues sale cuántas vueltas te saca o le sacas **ahora** (con la manga en curso) y **al final** de la carrera según la proyección, en rojo si va por delante de ti y en verde si va por detrás. Así se ve de un vistazo si quedará delante o detrás. Sin proyección (TicTac sin duración de manga), la de ahora sale de las mangas terminadas.
+
+### Mejorado
+- **Seguimiento de rivales también en carreras individuales de PitWall.** Antes solo estaba en las carreras por equipos, cuyo seguimiento da el servidor. En las individuales lo calcula el móvil carril a carril con las vueltas que recibe, como con TicTac: cuenta desde que se conecta, la lista de seguidos se guarda en el móvil y, si la app se cierra a mitad de carrera, lo recupera al volver. Una manga cancelada no cuenta.
+
 ## [2.0.2] — 2026-11-18
 
 ### Corregido

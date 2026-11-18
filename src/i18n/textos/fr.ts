@@ -8,6 +8,7 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 const fr: Textos = {
   comun: {
     volver: 'Retour',
+    sepDecimal: ',',
     cancelar: 'Annuler',
     guardar: 'Enregistrer',
     guardando: 'Enregistrement…',
@@ -138,6 +139,7 @@ const fr: Textos = {
     tictacSinPlan: 'Le TicTac n\'envoie pas le plan des manches : je te préviendrai quand la tienne commencera.',
     vozYAjustes: 'Voix et réglages',
     restante: 'Restant',
+    vueltasEstimadas: 'Tours estimés',
     ultimaVuelta: 'Dernier tour',
     rapida: 'Rapide',
     mediaCarril: 'Moyenne piste',
@@ -249,7 +251,7 @@ const fr: Textos = {
     reiniciarTexto: 'Efface le cumul par piste stocké sur ce téléphone. La liste des suivis est conservée.',
     reiniciar: 'Réinitialiser',
     errorCarga: 'Impossible de charger le suivi. Nouvel essai dans une minute.',
-    noDisponible: 'Le suivi des rivaux est disponible avec TicTac et dans les courses par équipes PitWall, avec un participant sélectionné.',
+    noDisponible: 'Le suivi des rivaux est disponible avec TicTac et dans les courses PitWall, avec un participant sélectionné.',
     nota: 'Manches terminées uniquement : la manche en cours est ajoutée à sa clôture.',
     notaLocal: ' Données de ce téléphone, depuis sa connexion.',
     cambiarRivales: 'Changer les rivaux',
@@ -264,6 +266,12 @@ const fr: Textos = {
     colRapida: 'Rapide',
     colLimpia: 'Propre',
     total: 'Total',
+    difAhora: 'Maintenant',
+    difFinal: 'À la fin',
+    porDelante: (v: string) => `${v} t devant`,
+    porDetras: (v: string) => `${v} t derrière`,
+    empatados: 'À égalité',
+    notaDiferencia: 'Écart en tours avec toi : « Maintenant » inclut la manche en cours ; « À la fin » est la projection en fin de course.',
   },
 
   historial: {

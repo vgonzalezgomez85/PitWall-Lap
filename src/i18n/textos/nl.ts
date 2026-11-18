@@ -8,6 +8,7 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 const nl: Textos = {
   comun: {
     volver: 'Terug',
+    sepDecimal: ',',
     cancelar: 'Annuleren',
     guardar: 'Opslaan',
     guardando: 'Opslaan…',
@@ -138,6 +139,7 @@ const nl: Textos = {
     tictacSinPlan: 'De TicTac stuurt het heatschema niet door: ik waarschuw je wanneer jouw heat begint.',
     vozYAjustes: 'Stem en instellingen',
     restante: 'Resterend',
+    vueltasEstimadas: 'Geschatte ronden',
     ultimaVuelta: 'Laatste ronde',
     rapida: 'Snelste',
     mediaCarril: 'Gem. baan',
@@ -249,7 +251,7 @@ const nl: Textos = {
     reiniciarTexto: 'Wist de totalen per baan op deze telefoon. De lijst met gevolgden blijft behouden.',
     reiniciar: 'Wissen',
     errorCarga: 'Volgen kon niet worden geladen. Over een minuut wordt het opnieuw geprobeerd.',
-    noDisponible: 'Rivalen volgen is beschikbaar met TicTac en in PitWall-teamraces, met een geselecteerde deelnemer.',
+    noDisponible: 'Rivalen volgen is beschikbaar met TicTac en in PitWall-races, met een geselecteerde deelnemer.',
     nota: 'Alleen afgelopen heats: de lopende heat telt mee zodra hij sluit.',
     notaLocal: ' Gegevens van deze telefoon, sinds hij verbonden is.',
     cambiarRivales: 'Rivalen wijzigen',
@@ -264,6 +266,12 @@ const nl: Textos = {
     colRapida: 'Snelste',
     colLimpia: 'Schoon',
     total: 'Totaal',
+    difAhora: 'Nu',
+    difFinal: 'Aan het eind',
+    porDelante: (v: string) => `${v} r voor`,
+    porDetras: (v: string) => `${v} r achter`,
+    empatados: 'Gelijk',
+    notaDiferencia: 'Rondeverschil met jou: „Nu” telt de lopende heat mee; „Aan het eind” is de projectie tot het einde van de race.',
   },
 
   historial: {

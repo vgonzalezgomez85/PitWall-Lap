@@ -8,6 +8,7 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 const en: Textos = {
   comun: {
     volver: 'Back',
+    sepDecimal: '.',
     cancelar: 'Cancel',
     guardar: 'Save',
     guardando: 'Saving…',
@@ -138,6 +139,7 @@ const en: Textos = {
     tictacSinPlan: 'TicTac does not send the heat plan: you will be told when yours starts.',
     vozYAjustes: 'Voice & settings',
     restante: 'Remaining',
+    vueltasEstimadas: 'Est. laps',
     ultimaVuelta: 'Last lap',
     rapida: 'Fastest',
     mediaCarril: 'Lane avg',
@@ -249,7 +251,7 @@ const en: Textos = {
     reiniciarTexto: 'Clears the per-lane totals stored on this phone. The tracked list is kept.',
     reiniciar: 'Reset',
     errorCarga: 'Could not load tracking. It will retry in a minute.',
-    noDisponible: 'Rival tracking is available with TicTac and in PitWall team races, with a participant selected.',
+    noDisponible: 'Rival tracking is available with TicTac and in PitWall races, with a participant selected.',
     nota: 'Finished heats only: the current heat is added when it closes.',
     notaLocal: ' Data from this phone, since it connected.',
     cambiarRivales: 'Change rivals',
@@ -264,6 +266,12 @@ const en: Textos = {
     colRapida: 'Fastest',
     colLimpia: 'Clean',
     total: 'Total',
+    difAhora: 'Now',
+    difFinal: 'At the end',
+    porDelante: (v: string) => `${v} laps ahead`,
+    porDetras: (v: string) => `${v} laps behind`,
+    empatados: 'Level',
+    notaDiferencia: 'Lap gap to you: “Now” includes the current heat; “At the end” is the projection to the end of the race.',
   },
 
   historial: {

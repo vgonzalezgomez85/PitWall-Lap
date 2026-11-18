@@ -7,6 +7,7 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 const es = {
   comun: {
     volver: 'Volver',
+    sepDecimal: ',',
     cancelar: 'Cancelar',
     guardar: 'Guardar',
     guardando: 'Guardando…',
@@ -137,6 +138,7 @@ const es = {
     tictacSinPlan: 'El TicTac no envía el plan de mangas: te avisaré cuando empiece la tuya.',
     vozYAjustes: 'Voz y ajustes',
     restante: 'Restante',
+    vueltasEstimadas: 'Vueltas estimadas',
     ultimaVuelta: 'Última vuelta',
     rapida: 'Rápida',
     mediaCarril: 'Media carril',
@@ -248,7 +250,7 @@ const es = {
     reiniciarTexto: 'Borra el acumulado por carril guardado en este móvil. La lista de seguidos se mantiene.',
     reiniciar: 'Reiniciar',
     errorCarga: 'No se pudo cargar el seguimiento. Se reintentará en un minuto.',
-    noDisponible: 'El seguimiento de rivales está disponible con TicTac y en carreras por equipos de PitWall, con un participante seleccionado.',
+    noDisponible: 'El seguimiento de rivales está disponible con TicTac y en carreras de PitWall, con un participante seleccionado.',
     nota: 'Solo mangas terminadas: la manga en curso entra al cerrarse.',
     notaLocal: ' Datos de este móvil, desde que se conectó.',
     cambiarRivales: 'Cambiar rivales',
@@ -263,6 +265,12 @@ const es = {
     colRapida: 'Rápida',
     colLimpia: 'Limpia',
     total: 'Total',
+    difAhora: 'Ahora',
+    difFinal: 'Al final',
+    porDelante: (v: string) => `${v} v por delante`,
+    porDetras: (v: string) => `${v} v por detrás`,
+    empatados: 'Empatados',
+    notaDiferencia: 'Diferencia de vueltas con las tuyas: «Ahora», con la manga en curso; «Al final», la proyección a final de carrera.',
   },
 
   historial: {

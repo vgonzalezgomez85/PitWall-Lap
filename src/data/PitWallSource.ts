@@ -31,6 +31,8 @@ import type {
 } from './types';
 import { SLOTTIME_CAPABILITIES, emptyLiveState } from './types';
 import { marcarCancelada, marcarPausa, marcarTerminada } from './cicloManga';
+import { buildLocalTracking, LaneTracker, MAX_TRACKED } from './laneTracking';
+import { loadRaceRivals, loadRaceTracker, saveRaceRivals, saveRaceTracker } from './trackingStore';
 
 // 30s antes de fin de manga: aviso "último minuto". 60s antes: ya pasó.
 // Disparamos exactamente una vez por manga.
@@ -175,6 +177,13 @@ export class PitWallSource implements DataSource {
   private raceFormat: 'team' | 'individual' | null = null;
   private trackingListeners: (() => void)[] = [];
   private trackingTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Carrera individual: el servidor no da seguimiento (solo por equipos), así
+   *  que se acumula en el móvil con las vueltas del socket, como con TicTac. */
+  private localTracker = new LaneTracker();
+  private localTracked: string[] = [];
+  /** La lista se cambió en esta sesión: lo guardado ya no la pisa. */
+  private localTrackedChanged = false;
+  private localTrackerSavedAt = 0;
   /** Tanda de la manga activa. La numeración de manga es POR TANDA (tanda 2
    *  vuelve a manga 1), así que hace falta la tanda para identificar la manga. */
   private currentTandaNum: number | null = null;
@@ -254,6 +263,7 @@ export class PitWallSource implements DataSource {
     this.baseUrl = baseUrl;
     this.resolvedRaceId = data.race.id;
     this.raceFormat = data.race.format;
+    if (this.localTrackingOn()) void this.restoreLocalTracking(data.race.id);
     this.currentState = {
       ...emptyLiveState(),
       currentMangaNum: this.currentMangaNum,
@@ -346,6 +356,7 @@ export class PitWallSource implements DataSource {
       clearTimeout(this.trackingTimer);
       this.trackingTimer = null;
     }
+    if (this.localTrackingOn() && this.localTracker.lastActivityAt > 0) this.persistLocalTracking();
     this.trackingListeners = [];
     this.stateListeners = [];
     this.eventListeners = [];
@@ -604,6 +615,9 @@ export class PitWallSource implements DataSource {
 
     socket.on('manga:started', async () => {
       console.log('[PitWall] manga:started → refetching current race');
+      // Seguimiento local: si no llegó el fin de la anterior (sin socket), se
+      // cierra ahora para no mezclar dos mangas.
+      if (this.localTrackingOn() && this.localTracker.closeManga()) this.localTrackingChanged();
       this.firedHalfManga = false;
       this.firedLastMinute = false;
       this.firedLast30s = false;
@@ -649,6 +663,8 @@ export class PitWallSource implements DataSource {
       this.firedLastMinute = false;
       this.firedLast30s = false;
       this.prevPosition = null;
+      // Las vueltas de la manga cancelada se borran: fuera del seguimiento.
+      if (this.localTrackingOn() && this.localTracker.discardOpen()) this.localTrackingChanged();
       this.currentState = marcarCancelada(this.currentState);
       this.emitState();
     });
@@ -656,6 +672,10 @@ export class PitWallSource implements DataSource {
     socket.on('manga:stopped', (payload: { nextMangaId: number | null; nextLanes?: unknown }) => {
       console.log('[PitWall] manga:stopped');
       this.emitEvent({ type: 'race-finished' });
+      if (this.localTrackingOn()) {
+        this.localTracker.closeManga();
+        this.persistLocalTracking();
+      }
       // La manga terminada entra ya en el seguimiento. Con retardo aleatorio
       // para que no lleguen todos los móviles a la vez.
       if (this.trackingTimer) clearTimeout(this.trackingTimer);
@@ -806,6 +826,12 @@ export class PitWallSource implements DataSource {
   }
 
   private onLap(payload: LapPayload): void {
+    // Seguimiento local (carrera individual): el primer cruce cuenta como
+    // vuelta pero no tiene tiempo de vuelta propio.
+    if (this.localTrackingOn() && payload.name) {
+      this.localTracker.addCrossing(payload.name, payload.lane, payload.isFirstCrossing ? null : payload.lapTimeMs);
+      if (Date.now() - this.localTrackerSavedAt > 15_000) this.persistLocalTracking();
+    }
     // Vuelta de CUALQUIER entidad → estrategia de rivales (Fase 2). Se emite
     // antes del filtro por carril propio.
     this.emitEvent({
@@ -1105,9 +1131,43 @@ export class PitWallSource implements DataSource {
     return this.participants.find(p => p.id === this.selectedId)?.name ?? null;
   }
 
-  /** null = no aplica (no es carrera por equipos o servidor sin endpoint).
-   *  Lanza si falla la red, para que la pantalla conserve lo que tenía. */
+  /** Carrera individual: el seguimiento se calcula en este móvil. */
+  private localTrackingOn(): boolean {
+    return this.mode === 'race' && this.raceFormat === 'individual';
+  }
+
+  private persistLocalTracking(): void {
+    this.localTrackerSavedAt = Date.now();
+    if (this.resolvedRaceId != null) void saveRaceTracker(this.resolvedRaceId, this.localTracker);
+  }
+
+  private localTrackingChanged(): void {
+    this.persistLocalTracking();
+    this.notifyTracking();
+  }
+
+  /** Recupera el acumulado y la lista de esta carrera (la app se cerró a mitad).
+   *  Si ya han llegado vueltas mientras tanto, gana lo nuevo. */
+  private async restoreLocalTracking(raceId: number): Promise<void> {
+    const [saved, names] = await Promise.all([loadRaceTracker(raceId), loadRaceRivals(raceId)]);
+    if (this.resolvedRaceId !== raceId) return;
+    if (saved && this.localTracker.lastActivityAt === 0) this.localTracker = saved;
+    if (!this.localTrackedChanged) this.localTracked = names;
+    this.notifyTracking();
+  }
+
+  /** null = no aplica (servidor sin endpoint, o sin participante en una carrera
+   *  por equipos). Lanza si falla la red, para que la pantalla conserve lo que tenía. */
   async getTracking(): Promise<TrackingData | null> {
+    if (this.localTrackingOn()) {
+      if (!this.selectedId) return null;
+      return buildLocalTracking({
+        stats: this.localTracker.stats(),
+        selfName: this.selectedTeamName(),
+        tracked: this.localTracked,
+        participants: this.participants.map(p => p.name),
+      });
+    }
     const url = this.trackingUrl();
     if (!url) return null;
     const res = await fetch(`${url}?team=${encodeURIComponent(this.selectedId!)}`);
@@ -1117,6 +1177,14 @@ export class PitWallSource implements DataSource {
   }
 
   async setTracked(names: string[], pin?: string): Promise<SetTrackedResult> {
+    if (this.localTrackingOn()) {
+      const self = this.selectedTeamName();
+      this.localTracked = names.filter(n => n !== self).slice(0, MAX_TRACKED);
+      this.localTrackedChanged = true;
+      if (this.resolvedRaceId != null) await saveRaceRivals(this.resolvedRaceId, this.localTracked);
+      this.notifyTracking();
+      return { ok: true };
+    }
     const url = this.trackingUrl();
     if (!url) return { ok: false, error: 'unavailable' };
     try {
@@ -1144,6 +1212,13 @@ export class PitWallSource implements DataSource {
 
   private notifyTracking(): void {
     for (const l of this.trackingListeners) l();
+  }
+
+  /** Solo carreras individuales (datos de este móvil): borra el acumulado. */
+  resetTracking(): void {
+    if (!this.localTrackingOn()) return;
+    this.localTracker.reset();
+    this.localTrackingChanged();
   }
 }
 

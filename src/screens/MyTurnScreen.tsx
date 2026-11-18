@@ -18,6 +18,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { useDataSource } from '../data/sourceContext';
+import { estimarVueltasManga, partesEstimacion } from '../data/estimacionManga';
 import { useMangaDurationMin } from '../data/infolapSettings';
 import { useStintRecorder } from '../data/useStintRecorder';
 import { saveStint, type StintSetup } from '../data/trainingStore';
@@ -104,10 +105,11 @@ export default function MyTurnScreen(_props: Props) {
   // media para subir) → esos avisos salen desactivados.
   const clasificacion = locutaAvisosDeClasificacion(raceInfo, state.protocoloTicTac);
   const isTraining = raceInfo?.mode === 'training';
-  // Seguimiento de rivales: TicTac (local) y carreras por equipos de PitWall.
+  // Seguimiento de rivales: TicTac (local) y carreras de PitWall (por equipos
+  // lo da el servidor; individuales, se calcula en el móvil).
   const trackingAvailable = !isTraining && !!source?.getTracking && (
     raceInfo?.source === 'infolap'
-    || (isPitWall && raceInfo?.format === 'team' && (raceInfo.mode ?? 'race') === 'race')
+    || (isPitWall && (raceInfo.mode ?? 'race') === 'race')
   );
 
   // Grabación de stints (solo modo entrenamiento).
@@ -232,6 +234,12 @@ export default function MyTurnScreen(_props: Props) {
   // ── Vista "mi turno" ───────────────────────────────────────────────────
   const tone = lapTone(state.lastLapMs, state.bestLapMs);
   const delta = lapDeltaLabel(state.lastLapMs, state.bestLapMs, t.ui);
+  // Vueltas que completaré en esta manga si mantengo la media. También en
+  // pausa (el restante no avanza y la cifra sigue valiendo); no con la manga
+  // terminada o cancelada.
+  const estimacion = state.estadoManga !== 'terminada' && state.estadoManga !== 'cancelada'
+    ? estimarVueltasManga({ lapCount: state.lapCount, remainingMs: state.remainingMs, avgLapMs: state.avgLapMs })
+    : null;
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
@@ -253,12 +261,25 @@ export default function MyTurnScreen(_props: Props) {
           <View style={styles.lanePill}>
             <Text style={styles.lanePillText}>{t.comun.carril(state.myLane ?? '—')}</Text>
           </View>
-          {state.remainingMs != null && (
-            <View style={styles.remaining}>
-              <Text style={type.label}>{t.turno.restante}</Text>
-              <Text style={styles.remainingValue}>{fmtRemaining(state.remainingMs)}</Text>
-            </View>
-          )}
+          <View style={styles.heroTopRight}>
+            {estimacion != null && (
+              <View style={styles.remaining}>
+                <Text style={type.label}>{t.turno.vueltasEstimadas}</Text>
+                <Text style={styles.remainingValue}>
+                  ≈ {partesEstimacion(estimacion).enteras}
+                  <Text style={styles.estimacionComa}>
+                    {t.comun.sepDecimal}{partesEstimacion(estimacion).coma}
+                  </Text>
+                </Text>
+              </View>
+            )}
+            {state.remainingMs != null && (
+              <View style={styles.remaining}>
+                <Text style={type.label}>{t.turno.restante}</Text>
+                <Text style={styles.remainingValue}>{fmtRemaining(state.remainingMs)}</Text>
+              </View>
+            )}
+          </View>
         </View>
 
         <Text style={[type.label, styles.heroLabel]}>{t.turno.ultimaVuelta}</Text>
@@ -619,7 +640,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 6,
   },
   lanePillText: { color: colors.onAccent, fontSize: 18, fontWeight: '800' },
+  heroTopRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   remaining: { alignItems: 'flex-end' },
+  estimacionComa: { fontSize: 16 },
   remainingValue: { ...type.statSmall, fontSize: 24, color: colors.textSoft, marginTop: 2 },
   heroLabel: { marginTop: spacing.xl, textAlign: 'center' },
   heroValue: { textAlign: 'center', marginTop: spacing.xs },

@@ -5,13 +5,18 @@
 // media (y «Limpia», sin salidas, solo con PitWall). Solo cuentan las mangas
 // terminadas. Con PitWall los datos y la lista vienen del servidor (los
 // comparte el Lap web del box) y cambiar la lista puede pedir el PIN del
-// equipo; con TicTac todo se calcula y guarda en este móvil.
+// equipo; con TicTac y en las carreras individuales de PitWall todo se
+// calcula y guarda en este móvil.
+//
+// En cada seguido, la diferencia de vueltas con las mías: ahora y la
+// proyectada al final de la carrera, para ver si quedará delante o detrás.
 
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 
+import { diferenciasSeguimiento, EMPATE_VUELTAS, ladoDiferencia, type DiferenciaRival } from '../data/diferenciaSeguimiento';
 import { useDataSource } from '../data/sourceContext';
 import { loadTeamPin, saveTeamPin } from '../data/trackingStore';
 import type { TrackingData, TrackingLane, TrackingTeam } from '../data/types';
@@ -32,7 +37,7 @@ function fmt(ms: number | null): string {
 type Status = 'loading' | 'ok' | 'unavailable' | 'error';
 
 export default function TrackingScreen() {
-  const { source, raceInfo } = useDataSource();
+  const { source, raceInfo, state } = useDataSource();
   const [data, setData] = useState<TrackingData | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const [editing, setEditing] = useState(false);
@@ -63,6 +68,7 @@ export default function TrackingScreen() {
   }, [source, refresh]);
 
   const me = data?.teams.find(t => t.isMe) ?? null;
+  const diferencias = data ? diferenciasSeguimiento(data.teams, state.projection) : new Map<string, DiferenciaRival>();
   const raceId = raceInfo?.source === 'pitwall' ? raceInfo.raceId ?? null : null;
 
   function startEditing() {
@@ -132,9 +138,17 @@ export default function TrackingScreen() {
       <Text style={styles.note}>
         {g.nota}
         {data.local ? g.notaLocal : ''}
+        {diferencias.size > 0 ? ` ${g.notaDiferencia}` : ''}
       </Text>
 
-      {data.teams.map(t => <TeamCard key={`${t.isMe ? 'me' : 't'}-${t.name}`} team={t} hasClean={data.hasClean} />)}
+      {data.teams.map(t => (
+        <TeamCard
+          key={`${t.isMe ? 'me' : 't'}-${t.name}`}
+          team={t}
+          hasClean={data.hasClean}
+          diferencia={diferencias.get(t.name) ?? null}
+        />
+      ))}
 
       {!editing ? (
         <Pressable style={styles.outlineBtn} onPress={startEditing}>
@@ -211,7 +225,9 @@ export default function TrackingScreen() {
   );
 }
 
-function TeamCard({ team, hasClean }: { team: TrackingTeam; hasClean: boolean }) {
+function TeamCard({ team, hasClean, diferencia }: {
+  team: TrackingTeam; hasClean: boolean; diferencia: DiferenciaRival | null;
+}) {
   const { t } = useIdioma();
   const g = t.seguimiento;
   return (
@@ -221,6 +237,16 @@ function TeamCard({ team, hasClean }: { team: TrackingTeam; hasClean: boolean })
         <Text style={styles.cardName} numberOfLines={1}>{team.name}</Text>
         {team.isMe && <Text style={styles.meBadge}>{g.tu}</Text>}
       </View>
+      {diferencia && (
+        <View style={styles.difRow}>
+          {diferencia.ahora != null && (
+            <Diferencia label={g.difAhora} vueltas={diferencia.ahora} decimales={0} />
+          )}
+          {diferencia.final != null && (
+            <Diferencia label={g.difFinal} vueltas={diferencia.final} decimales={1} />
+          )}
+        </View>
+      )}
       {team.lanes.length === 0 ? (
         <Text style={styles.mutedLeft}>{g.sinMangas}</Text>
       ) : (
@@ -233,6 +259,24 @@ function TeamCard({ team, hasClean }: { team: TrackingTeam; hasClean: boolean })
           />
         </>
       )}
+    </View>
+  );
+}
+
+/** «3 v por delante» / «1,2 v por detrás»: rojo si el rival va por delante
+ *  de mí, verde si va por detrás. */
+function Diferencia({ label, vueltas, decimales }: { label: string; vueltas: number; decimales: number }) {
+  const { t } = useIdioma();
+  const g = t.seguimiento;
+  const lado = ladoDiferencia(vueltas, decimales > 0 ? EMPATE_VUELTAS : 0);
+  const cifra = Math.abs(vueltas).toFixed(decimales).replace('.', t.comun.sepDecimal);
+  const texto = lado === 'empate' ? g.empatados : lado === 'delante' ? g.porDelante(cifra) : g.porDetras(cifra);
+  return (
+    <View style={styles.dif}>
+      <Text style={styles.difLabel}>{label}</Text>
+      <Text style={[styles.difValue, lado === 'delante' ? styles.difDelante : lado === 'detras' ? styles.difDetras : null]}>
+        {texto}
+      </Text>
     </View>
   );
 }
@@ -281,6 +325,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: 'hidden',
   },
   dot: { width: 12, height: 12, borderRadius: 6 },
+
+  difRow: { flexDirection: 'row', gap: 10, marginBottom: 8 },
+  dif: { flex: 1, backgroundColor: '#0f141c', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 10 },
+  difLabel: { color: '#9aa3ad', fontSize: 11, textTransform: 'uppercase' },
+  difValue: { color: '#cfd5dc', fontSize: 16, fontWeight: '700', marginTop: 2, fontVariant: ['tabular-nums'] },
+  difDelante: { color: '#e07a7a' },
+  difDetras: { color: '#5cc98a' },
 
   row: { flexDirection: 'row', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#1f2633' },
   rowTotal: { borderBottomWidth: 0, borderTopWidth: 1, borderTopColor: '#3a4350' },

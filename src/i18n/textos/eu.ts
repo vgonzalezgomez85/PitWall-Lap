@@ -10,6 +10,7 @@ const itzuli = (n: number) => `${n} itzuli`;
 const eu: Textos = {
   comun: {
     volver: 'Atzera',
+    sepDecimal: ',',
     cancelar: 'Utzi',
     guardar: 'Gorde',
     guardando: 'Gordetzen…',
@@ -140,6 +141,7 @@ const eu: Textos = {
     tictacSinPlan: 'TicTac-ek ez du mangen plana bidaltzen: zurea hastean abisatuko dizut.',
     vozYAjustes: 'Ahotsa eta ezarpenak',
     restante: 'Falta',
+    vueltasEstimadas: 'Itzuli estimatuak',
     ultimaVuelta: 'Azken itzulia',
     rapida: 'Azkarrena',
     mediaCarril: 'Karrileko b.b.',
@@ -251,7 +253,7 @@ const eu: Textos = {
     reiniciarTexto: 'Mugikor honetan gordetako karrilkako metatua ezabatzen du. Jarraituen zerrenda mantentzen da.',
     reiniciar: 'Berrabiarazi',
     errorCarga: 'Ezin izan da jarraipena kargatu. Minutu batean berriro saiatuko da.',
-    noDisponible: 'Aurkarien jarraipena TicTac-ekin eta PitWall-eko talde-lasterketetan dago erabilgarri, parte-hartzaile bat hautatuta.',
+    noDisponible: 'Aurkarien jarraipena TicTac-ekin eta PitWall-eko lasterketetan dago erabilgarri, parte-hartzaile bat hautatuta.',
     nota: 'Amaitutako mangak bakarrik: martxan dagoen manga ixtean sartzen da.',
     notaLocal: ' Mugikor honetako datuak, konektatu zenetik.',
     cambiarRivales: 'Aldatu aurkariak',
@@ -266,6 +268,12 @@ const eu: Textos = {
     colRapida: 'Azkarrena',
     colLimpia: 'Garbia',
     total: 'Guztira',
+    difAhora: 'Orain',
+    difFinal: 'Amaieran',
+    porDelante: (v: string) => `${v} itzuli aurretik`,
+    porDetras: (v: string) => `${v} itzuli atzetik`,
+    empatados: 'Berdinduta',
+    notaDiferencia: 'Itzuli-aldea zurekin: «Orain», martxan dagoen mangarekin; «Amaieran», lasterketa amaierarako proiekzioa.',
   },
 
   historial: {

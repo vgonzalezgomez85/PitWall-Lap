@@ -1,6 +1,6 @@
 // Seguimiento de rivales con TicTac: acumulado por piloto y carril calculado
-// en el móvil (el TicTac no lo manda). Con PitWall los datos salen del
-// servidor; esto solo se usa con las dos versiones del TicTac.
+// en el móvil (el TicTac no lo manda). También en las carreras individuales
+// de PitWall, en las que el servidor no da seguimiento (solo por equipos).
 //
 // Solo cuentan las mangas TERMINADAS: lo de la manga en curso va aparte
 // (`open`) y no entra en `stats()` hasta que se cierra. Hay dos cierres:
@@ -113,6 +113,15 @@ export class LaneTracker {
   closeManga(): boolean {
     if (!this.hasOpen()) return false;
     mergeInto(this.closed, this.open);
+    this.open = {};
+    this.openCounted = false;
+    return true;
+  }
+
+  /** Descarta la manga abierta (cancelada: el servidor borra sus vueltas).
+   *  Devuelve si cambió algo. */
+  discardOpen(): boolean {
+    if (!this.hasOpen()) return false;
     this.open = {};
     this.openCounted = false;
     return true;

@@ -52,6 +52,20 @@ describe('LaneTracker', () => {
   });
 });
 
+describe('LaneTracker: manga cancelada', () => {
+  it('descarta la manga abierta sin tocar las terminadas', () => {
+    const t = new LaneTracker();
+    t.addCrossing('Ana', 1, 7000);
+    t.closeManga();
+    t.addCrossing('Ana', 2, 6900);
+    t.addCrossing('Ana', 2, 6800);
+    expect(t.discardOpen()).toBe(true);
+    expect(t.hasOpen()).toBe(false);
+    expect(t.stats().get('ana')).toMatchObject({ laps: 1, bestMs: 7000 });
+    expect(t.discardOpen()).toBe(false);
+  });
+});
+
 describe('buildLocalTracking', () => {
   it('el propio primero, luego los seguidos en orden; candidatos sin el propio', () => {
     const t = new LaneTracker();

@@ -8,6 +8,7 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 const ca: Textos = {
   comun: {
     volver: 'Enrere',
+    sepDecimal: ',',
     cancelar: 'Cancel·la',
     guardar: 'Desa',
     guardando: 'Desant…',
@@ -138,6 +139,7 @@ const ca: Textos = {
     tictacSinPlan: 'El TicTac no envia el pla de mànegues: t\'avisaré quan comenci la teva.',
     vozYAjustes: 'Veu i ajustos',
     restante: 'Restant',
+    vueltasEstimadas: 'Voltes estimades',
     ultimaVuelta: 'Darrera volta',
     rapida: 'Ràpida',
     mediaCarril: 'Mitjana carril',
@@ -249,7 +251,7 @@ const ca: Textos = {
     reiniciarTexto: 'Esborra l\'acumulat per carril desat en aquest mòbil. La llista de seguits es manté.',
     reiniciar: 'Reinicia',
     errorCarga: 'No s\'ha pogut carregar el seguiment. Es tornarà a provar d\'aquí a un minut.',
-    noDisponible: 'El seguiment de rivals està disponible amb TicTac i en curses per equips de PitWall, amb un participant seleccionat.',
+    noDisponible: 'El seguiment de rivals està disponible amb TicTac i en curses de PitWall, amb un participant seleccionat.',
     nota: 'Només mànegues acabades: la mànega en curs entra quan es tanca.',
     notaLocal: ' Dades d\'aquest mòbil, des que es va connectar.',
     cambiarRivales: 'Canvia rivals',
@@ -264,6 +266,12 @@ const ca: Textos = {
     colRapida: 'Ràpida',
     colLimpia: 'Neta',
     total: 'Total',
+    difAhora: 'Ara',
+    difFinal: 'Al final',
+    porDelante: (v: string) => `${v} v per davant`,
+    porDetras: (v: string) => `${v} v per darrere`,
+    empatados: 'Empatats',
+    notaDiferencia: 'Diferència de voltes amb les teves: «Ara», amb la mànega en curs; «Al final», la projecció a final de cursa.',
   },
 
   historial: {
