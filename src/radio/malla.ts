@@ -12,6 +12,11 @@ export function tieneMicro(rol: Rol | null | undefined): boolean {
   return rol === 'piloto' || rol === 'asistente' || rol === 'libre';
 }
 
+/** ¿Hace falta conexión entre estos dos? Sí si al menos uno de los dos habla. */
+export function necesitaPar(miRol: Rol | null | undefined, suRol: Rol | null | undefined): boolean {
+  return tieneMicro(miRol) || tieneMicro(suRol);
+}
+
 /** En cada pareja ofrece el de id menor; el otro espera la oferta y responde.
  *  Así nunca se cruzan dos ofertas. */
 export function soyOferente(yo: string, otro: string): boolean {
@@ -49,7 +54,7 @@ export function planificarMalla(
   for (const p of participantes) {
     if (p.id === yo) continue;
     presentes.add(p.id);
-    const hace = tieneMicro(miRol) || tieneMicro(p.rol);
+    const hace = necesitaPar(miRol, p.rol);
     const firma = firmaPar(miRol, p.rol);
     const actual = actuales.get(p.id);
     if (!hace) {

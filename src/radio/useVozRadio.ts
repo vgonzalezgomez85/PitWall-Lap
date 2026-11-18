@@ -13,7 +13,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MediaStream } from 'react-native-webrtc';
 
 import type { MensajeSenalizacion, Participante, Rol } from './mensajes';
-import { firmaPar, planificarMalla, soyOferente, tieneMicro } from './malla';
+import { firmaPar, necesitaPar, planificarMalla, soyOferente, tieneMicro } from './malla';
+import { decidirRecuperacion, normalizarEstado, type SeguimientoPar } from './recuperacion';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { activarAudioVoz, restaurarAudio } from './audioSesion';
@@ -98,6 +99,9 @@ export interface ConfigVozRadio {
   enSala: boolean;
 }
 
+/** Cada cuánto se revisa si alguna conexión de voz se ha caído (ms). */
+const REVISION_MALLA_MS = 1000;
+
 /** Cuántas veces por segundo se refresca el medidor de nivel. */
 const MUESTREO_MS = 400;
 
@@ -127,6 +131,8 @@ export function useVozRadioMotor(config: ConfigVozRadio): EstadoVozRadio {
   const [reinicio, setReinicio] = useState(0);
   const reiniciarVoz = useCallback(() => setReinicio(r => r + 1), []);
   const hablandoRef = useRef(false);
+  /** Conexiones de voz rehechas solas en esta sesión (para el diagnóstico). */
+  const recuperacionesRef = useRef(0);
   const rolRef = useRef(rol);
   rolRef.current = rol;
 
@@ -217,6 +223,19 @@ export function useVozRadioMotor(config: ConfigVozRadio): EstadoVozRadio {
     const flujosRemotos = new Map<string, MediaStream>();
     const firmas = new Map<string, string>();
     const estados = new Map<string, string>();
+    // Recuperación automática (ver recuperacion.ts): estado de cada pareja e
+    // intentos seguidos. Sobrevive a que se rehaga la conexión con él.
+    const seguimiento = new Map<string, SeguimientoPar>();
+    const seguir = (id: string, estado: SeguimientoPar['estado']) => {
+      const s = seguimiento.get(id);
+      if (s && s.estado === estado) return;
+      const ahora = Date.now();
+      if (estado === 'connected') {
+        seguimiento.set(id, { estado, desde: ahora, intentos: 0, ultimoIntento: null });
+      } else {
+        seguimiento.set(id, { estado, desde: ahora, intentos: s?.intentos ?? 0, ultimoIntento: s?.ultimoIntento ?? null });
+      }
+    };
 
     const publicarPistas = () => {
       if (!desechado) setPistas([...flujosRemotos.values()]);
@@ -253,13 +272,17 @@ export function useVozRadioMotor(config: ConfigVozRadio): EstadoVozRadio {
             publicarPistas();
           },
           onEstado(estado) {
+            // Un par ya sustituido puede avisar aún de su cierre: se ignora.
+            if (paresRef.current.get(id) !== par) return;
             estados.set(id, estado);
+            seguir(id, normalizarEstado(estado));
             publicarListo();
           },
         },
       });
       paresRef.current.set(id, par);
       firmas.set(id, firmaPar(rolDe(tuId), rolDe(id)));
+      seguir(id, 'new');
       return par;
     };
 
@@ -334,6 +357,35 @@ export function useVozRadioMotor(config: ConfigVozRadio): EstadoVozRadio {
       }
     })();
 
+    // Recuperación: cada segundo se mira si alguna pareja que debería tener
+    // voz lleva demasiado sin conexión, y se rehace (o se pide al otro).
+    const relojMalla = setInterval(() => {
+      if (desechado || !microListo) return;
+      const ahora = Date.now();
+      const miRol = rolDe(tuId);
+      const deben = new Set<string>();
+      for (const p of participantesRef.current) {
+        if (p.id === tuId || !necesitaPar(miRol, p.rol)) continue;
+        deben.add(p.id);
+        if (!paresRef.current.has(p.id)) seguir(p.id, 'ausente');
+        const s = seguimiento.get(p.id);
+        if (!s) continue;
+        const oferente = soyOferente(tuId, p.id);
+        const accion = decidirRecuperacion(s, oferente, ahora);
+        if (accion === 'nada') continue;
+        recuperacionesRef.current += 1;
+        if (accion === 'rehacer') {
+          quitarPar(p.id);
+          void hacerPar(p.id, 'oferente').iniciar();
+        } else {
+          enviarSenalizacionPara(p.id, { tipo: 'renegociar', de: tuId });
+        }
+        const actual = seguimiento.get(p.id) ?? s;
+        seguimiento.set(p.id, { ...actual, intentos: s.intentos + 1, ultimoIntento: ahora });
+      }
+      for (const id of [...seguimiento.keys()]) if (!deben.has(id)) seguimiento.delete(id);
+    }, REVISION_MALLA_MS);
+
     // Medidor de nivel: máximo entre todos los pares (inbound-rtp audioLevel).
     const reloj = setInterval(() => {
       void (async () => {
@@ -359,6 +411,7 @@ export function useVozRadioMotor(config: ConfigVozRadio): EstadoVozRadio {
       offSenal();
       clearInterval(reloj);
       clearInterval(relojCalidad);
+      clearInterval(relojMalla);
       setCalidad(null);
       cerrarTodo();
     };
@@ -529,7 +582,7 @@ export function useVozRadioMotor(config: ConfigVozRadio): EstadoVozRadio {
       const lineas = [`audio: ${diagnosticoAudio()}`];
       for (const [id, par] of paresRef.current) lineas.push(`${id}: ${await par.diagnostico()}`);
       if (paresRef.current.size === 0) lineas.push('sin conexiones de voz');
-      lineas.push(`reinicios=${reinicio} listo=${listo}`);
+      lineas.push(`reinicios=${reinicio} recuperadas=${recuperacionesRef.current} listo=${listo}`);
       if (vivo) setDiagnostico(lineas.join('\n'));
     };
     void tomar();

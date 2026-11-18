@@ -18,6 +18,11 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.0.2] — 2026-11-18
+
+### Corregido
+- **Radio: si una conexión de voz se cae, se rehace sola.** En una sala cada pareja de móviles tiene su propia conexión de voz y, si se cortaba (cobertura, móvil bloqueado, cambio de red), se quedaba muerta hasta pulsar «reiniciar voz»: había participantes dentro de la sala a los que no se oía. Ahora la app lo revisa cada segundo y, si una conexión falla, lleva más de 5 s cortada o no termina de conectar en 15 s, la rehace sola, con esperas crecientes entre intentos. El diagnóstico de voz cuenta las conexiones recuperadas (`recuperadas=`).
+
 ## [2.0.1] — 2026-11-18
 
 ### Corregido
