@@ -22,6 +22,7 @@ import { loadTeamPin, saveTeamPin } from '../data/trackingStore';
 import type { TrackingData, TrackingLane, TrackingTeam } from '../data/types';
 import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
+import EtiquetaAyuda from '../ui/EtiquetaAyuda';
 import { colors } from '../ui/theme';
 
 const REFRESH_MS = 60_000;
@@ -240,10 +241,10 @@ function TeamCard({ team, hasClean, diferencia }: {
       {diferencia && (
         <View style={styles.difRow}>
           {diferencia.ahora != null && (
-            <Diferencia label={g.difAhora} vueltas={diferencia.ahora} decimales={0} />
+            <Diferencia label={g.difAhora} ayuda={t.ayuda.difAhora} vueltas={diferencia.ahora} decimales={0} />
           )}
           {diferencia.final != null && (
-            <Diferencia label={g.difFinal} vueltas={diferencia.final} decimales={1} />
+            <Diferencia label={g.difFinal} ayuda={t.ayuda.difFinal} vueltas={diferencia.final} decimales={1} />
           )}
         </View>
       )}
@@ -251,7 +252,11 @@ function TeamCard({ team, hasClean, diferencia }: {
         <Text style={styles.mutedLeft}>{g.sinMangas}</Text>
       ) : (
         <>
-          <Row cells={[t.comun.tituloCarril, t.comun.tituloVueltas, g.colRapida, t.comun.tituloMedia, ...(hasClean ? [g.colLimpia] : [])]} head />
+          <Row
+            cells={[t.comun.tituloCarril, t.comun.tituloVueltas, g.colRapida, t.comun.tituloMedia, ...(hasClean ? [g.colLimpia] : [])]}
+            ayudas={[null, null, null, null, t.ayuda.limpia]}
+            head
+          />
           {team.lanes.map(l => <LaneRow key={l.lane} lane={l} hasClean={hasClean} />)}
           <Row
             cells={[g.total, String(team.laps), fmt(team.bestMs), fmt(team.avgMs), ...(hasClean ? [fmt(team.avgCleanMs)] : [])]}
@@ -265,7 +270,7 @@ function TeamCard({ team, hasClean, diferencia }: {
 
 /** «3 v por delante» / «1,2 v por detrás»: rojo si el rival va por delante
  *  de mí, verde si va por detrás. */
-function Diferencia({ label, vueltas, decimales }: { label: string; vueltas: number; decimales: number }) {
+function Diferencia({ label, ayuda, vueltas, decimales }: { label: string; ayuda: string; vueltas: number; decimales: number }) {
   const { t } = useIdioma();
   const g = t.seguimiento;
   const lado = ladoDiferencia(vueltas, decimales > 0 ? EMPATE_VUELTAS : 0);
@@ -273,7 +278,7 @@ function Diferencia({ label, vueltas, decimales }: { label: string; vueltas: num
   const texto = lado === 'empate' ? g.empatados : lado === 'delante' ? g.porDelante(cifra) : g.porDetras(cifra);
   return (
     <View style={styles.dif}>
-      <Text style={styles.difLabel}>{label}</Text>
+      <EtiquetaAyuda texto={label} ayuda={ayuda} style={styles.difLabel} />
       <Text style={[styles.difValue, lado === 'delante' ? styles.difDelante : lado === 'detras' ? styles.difDetras : null]}>
         {texto}
       </Text>
@@ -290,10 +295,20 @@ function LaneRow({ lane, hasClean }: { lane: TrackingLane; hasClean: boolean }) 
   );
 }
 
-function Row({ cells, head, total }: { cells: string[]; head?: boolean; total?: boolean }) {
+function Row({ cells, ayudas, head, total }: {
+  cells: string[]; ayudas?: (string | null)[]; head?: boolean; total?: boolean;
+}) {
   return (
     <View style={[styles.row, total && styles.rowTotal]}>
-      {cells.map((c, i) => (
+      {cells.map((c, i) => ayudas?.[i] ? (
+        <EtiquetaAyuda
+          key={i}
+          texto={c}
+          ayuda={ayudas[i]}
+          contenedorStyle={styles.cellCaja}
+          style={[styles.cell, styles.cellSinFlex, i === 0 && styles.cellFirst, head && styles.cellHead]}
+        />
+      ) : (
         <Text
           key={i}
           numberOfLines={1}
@@ -337,6 +352,8 @@ const styles = StyleSheet.create({
   rowTotal: { borderBottomWidth: 0, borderTopWidth: 1, borderTopColor: '#3a4350' },
   cell: { flex: 1, minWidth: 0, color: '#cfd5dc', fontSize: 14, textAlign: 'right', fontVariant: ['tabular-nums'] },
   cellFirst: { textAlign: 'left' },
+  cellCaja: { flex: 1, minWidth: 0 },
+  cellSinFlex: { flex: 0 },
   cellHead: { color: '#9aa3ad', fontSize: 11, textTransform: 'uppercase' },
   cellTotal: { color: '#fff', fontWeight: '700' },
 

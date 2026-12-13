@@ -31,7 +31,9 @@ import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
+import AvisoSinConexion from '../ui/AvisoSinConexion';
 import Chip from '../ui/Chip';
+import EtiquetaAyuda from '../ui/EtiquetaAyuda';
 import NavRow from '../ui/NavRow';
 import Section from '../ui/Section';
 import Stat from '../ui/Stat';
@@ -96,6 +98,7 @@ export default function MyTurnScreen(_props: Props) {
   const { settings, toggle, update } = useVoice();
   const navigation = useNavigation<Nav>();
   const { t } = useIdioma();
+  const a = t.ayuda;
 
   const isPitWall = raceInfo?.source === 'pitwall';
   // TicTac nuevo (WSS): mismos datos que PitWall salvo salidas/pits/plan.
@@ -164,6 +167,7 @@ export default function MyTurnScreen(_props: Props) {
       <ScrollView style={styles.root} contentContainerStyle={styles.content}>
         <BackButton />
         {header}
+        <AvisoSinConexion />
         <AvisoManga state={state} conSiguiente={false} />
 
         {state.isFinal ? (
@@ -187,6 +191,7 @@ export default function MyTurnScreen(_props: Props) {
               <View style={styles.waitStats}>
                 <Stat
                   label={isPre ? t.turno.primeraManga : t.turno.proximaManga}
+                  ayuda={a.proximaManga}
                   value={String(state.nextMangaInfo.mangaNum)}
                   align="center"
                   style={styles.waitStat}
@@ -194,6 +199,7 @@ export default function MyTurnScreen(_props: Props) {
                 <View style={styles.vDivider} />
                 <Stat
                   label={t.comun.tituloCarril}
+                  ayuda={a.carrilProximo}
                   value={String(state.nextMangaInfo.lane)}
                   color={colors.accent}
                   align="center"
@@ -245,6 +251,7 @@ export default function MyTurnScreen(_props: Props) {
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
       <BackButton />
       {header}
+      <AvisoSinConexion />
       <AvisoManga state={state} conSiguiente />
       {/* TicTac nuevo con la carrera vista desde el principio. */}
       {state.totalMangas != null && state.currentMangaNum != null && (
@@ -264,7 +271,7 @@ export default function MyTurnScreen(_props: Props) {
           <View style={styles.heroTopRight}>
             {estimacion != null && (
               <View style={styles.remaining}>
-                <Text style={type.label}>{t.turno.vueltasEstimadas}</Text>
+                <EtiquetaAyuda texto={t.turno.vueltasEstimadas} ayuda={a.vueltasEstimadas} style={type.label} />
                 <Text style={styles.remainingValue}>
                   ≈ {partesEstimacion(estimacion).enteras}
                   <Text style={styles.estimacionComa}>
@@ -275,14 +282,19 @@ export default function MyTurnScreen(_props: Props) {
             )}
             {state.remainingMs != null && (
               <View style={styles.remaining}>
-                <Text style={type.label}>{t.turno.restante}</Text>
+                <EtiquetaAyuda texto={t.turno.restante} ayuda={a.restante} style={type.label} />
                 <Text style={styles.remainingValue}>{fmtRemaining(state.remainingMs)}</Text>
               </View>
             )}
           </View>
         </View>
 
-        <Text style={[type.label, styles.heroLabel]}>{t.turno.ultimaVuelta}</Text>
+        <EtiquetaAyuda
+          texto={t.turno.ultimaVuelta}
+          ayuda={a.ultimaVuelta}
+          style={type.label}
+          contenedorStyle={styles.heroLabel}
+        />
         <Text
           style={[type.hero, styles.heroValue, { color: TONE_COLOR[tone] }]}
           numberOfLines={1}
@@ -294,9 +306,9 @@ export default function MyTurnScreen(_props: Props) {
 
         <View style={styles.divider} />
         <View style={styles.statsRow}>
-          <Stat label={t.turno.rapida} value={fmt(state.bestLapMs)} color={state.bestLapMs != null ? colors.best : undefined} />
-          <Stat label={t.turno.mediaCarril} value={fmt(state.avgLapMs)} />
-          <Stat label={t.comun.tituloVueltas} value={String(state.lapCount)} />
+          <Stat label={t.turno.rapida} ayuda={a.rapida} value={fmt(state.bestLapMs)} color={state.bestLapMs != null ? colors.best : undefined} />
+          <Stat label={t.turno.mediaCarril} ayuda={a.mediaCarril} value={fmt(state.avgLapMs)} />
+          <Stat label={t.comun.tituloVueltas} ayuda={a.vueltas} value={String(state.lapCount)} />
         </View>
       </Card>
 
@@ -305,7 +317,7 @@ export default function MyTurnScreen(_props: Props) {
         <Card style={styles.card}>
           <View style={styles.statsRow}>
             <View style={styles.positionBox}>
-              <Text style={type.label}>{t.comun.tituloPosicion}</Text>
+              <EtiquetaAyuda texto={t.comun.tituloPosicion} ayuda={a.posicion} style={type.label} />
               <Text style={styles.positionValue} numberOfLines={1} adjustsFontSizeToFit>
                 P{state.position}
                 <Text style={styles.positionTotal}> / {state.totalParticipants ?? '?'}</Text>
@@ -313,12 +325,14 @@ export default function MyTurnScreen(_props: Props) {
             </View>
             <Stat
               label={t.comun.delante}
+              ayuda={a.delante}
               value={fmtGap(state.gapAheadLaps, state.gapAheadMs, t)}
               sub={state.aheadName}
               small
             />
             <Stat
               label={t.comun.detras}
+              ayuda={a.detras}
               value={fmtGap(state.gapBehindLaps, state.gapBehindMs, t)}
               sub={state.behindName}
               small
@@ -328,7 +342,7 @@ export default function MyTurnScreen(_props: Props) {
             <>
               <View style={styles.divider} />
               <View style={styles.inlineStat}>
-                <Text style={type.label}>{t.turno.mediaParaSubir}</Text>
+                <EtiquetaAyuda texto={t.turno.mediaParaSubir} ayuda={a.mediaParaSubir} style={type.label} />
                 <Text style={styles.inlineValue}>{fmt(state.avgToCatchMs)}</Text>
               </View>
             </>
@@ -339,8 +353,8 @@ export default function MyTurnScreen(_props: Props) {
       {isPitWall && (
         <Card style={styles.card}>
           <View style={styles.statsRow}>
-            <Stat label={t.turno.salidas} value={String(state.exitCount)} small />
-            <Stat label={t.turno.pitStops} value={String(state.pitStopCount)} small />
+            <Stat label={t.turno.salidas} ayuda={a.salidas} value={String(state.exitCount)} small />
+            <Stat label={t.turno.pitStops} ayuda={a.pitStops} value={String(state.pitStopCount)} small />
           </View>
         </Card>
       )}

@@ -50,6 +50,8 @@ import {
 } from './infolapRace';
 import { loadMangaDurationMin } from './infolapSettings';
 import { RelojManga } from './relojManga';
+import { VigiaUdp } from './vigiaUdp';
+import { vigilarRed, type MotivoRed } from './vigiaRed';
 import { openInfolapWs, type InfolapWsConnection } from '../../modules/infolapws';
 import { LaneTracker, MAX_TRACKED, buildLocalTracking } from './laneTracking';
 import { loadLocalRivals, loadTracker, saveLocalRivals, saveTracker } from './trackingStore';
@@ -249,6 +251,11 @@ export class InfolapSource implements DataSource {
   private wsReconnectTimer: ReturnType<typeof setTimeout> | null = null;
   /** false tras disconnect(): no reconectar ni procesar nada más. */
   private active = false;
+  /** TicTac antiguo: vigila que sigan llegando paquetes y, si no, vuelve a
+   *  sondear (ver `vigiaUdp`). Se crea al resolver el descubrimiento. */
+  private vigiaUdp: VigiaUdp | null = null;
+  /** Deja de vigilar la red (ver `vigiaRed`). */
+  private pararVigiaRed: (() => void) | null = null;
   /** Ya llegó algún CONFIG (inicio de manga) en esta sesión. */
   private configSeen = false;
   /** Huella (`claveConfig`) del último CONFIG, para detectar duplicados y
@@ -376,7 +383,12 @@ export class InfolapSource implements DataSource {
     this.sessionStartedAt = new Date();
     void this.restoreTracking();
     // Reloj de manga (tiempo restante y avisos): con los dos protocolos.
-    if (!this.mangaTimer) this.mangaTimer = setInterval(() => this.tickManga(), 1000);
+    if (!this.mangaTimer) {
+      this.mangaTimer = setInterval(() => {
+        this.tickManga();
+        this.vigilarUdp();
+      }, 1000);
+    }
     try {
       const min = await loadMangaDurationMin();
       this.mangaDurationMs = min > 0 ? min * 60_000 : null;
@@ -484,6 +496,11 @@ export class InfolapSource implements DataSource {
           void AsyncStorage.setItem(LAST_HOST_KEY, this.serverHost).catch(() => {});
         }
         this.participants = participants;
+        // Desde aquí se vigila la conexión: el TicTac antiguo deja de mandar
+        // si nos pierde, y el WiFi puede volver con el WSS esperando reintento.
+        this.vigiaUdp = new VigiaUdp(Date.now());
+        this.pararVigiaRed?.();
+        this.pararVigiaRed = vigilarRed(m => this.redDeVuelta(m));
         // TicTac nuevo: el estado va por WSS. Esperamos a saber si abre para
         // publicar las capacidades correctas (posición/gaps).
         const host = this.serverHost;
@@ -496,6 +513,10 @@ export class InfolapSource implements DataSource {
         console.log('[Infolap] msg len=', buf.length, 'from', rinfo);
         const addr = (rinfo as { address?: string } | undefined)?.address;
         if (addr) this.serverHost = addr;
+        if (this.vigiaUdp?.recibido(Date.now()) && !this.wssMode) {
+          console.log('[Infolap] UDP: vuelven a llegar paquetes');
+          this.emitEvent({ type: 'connection-restored' });
+        }
         // Distinguimos discovery response ("OK …") vs state packet (52 bytes).
         if (buf.length >= 3 && buf[0] === 0x4f && buf[1] === 0x4b && buf[2] === 0x20) {
           const text = decodificarTextoTicTac(buf);
@@ -553,6 +574,9 @@ export class InfolapSource implements DataSource {
     if (this.active) this.emitSnapshot();
     if (this.active) void saveTracker(this.tracker);
     this.active = false;
+    this.pararVigiaRed?.();
+    this.pararVigiaRed = null;
+    this.vigiaUdp = null;
     this.sweeping = false;
     if (this.mangaTimer) {
       clearInterval(this.mangaTimer);
@@ -959,6 +983,68 @@ export class InfolapSource implements DataSource {
     }, WSS_REINTENTO_ANTIGUO_MS);
   }
 
+  // ── Vigilancia de la conexión ──────────────────────────────────────────
+
+  /** TicTac antiguo: sin paquetes un rato, se vuelve a sondear para que el
+   *  TicTac nos registre otra vez (tras un corte de WiFi puede habernos
+   *  olvidado). Si no contesta, se avisa de la caída. */
+  private vigilarUdp(): void {
+    const v = this.vigiaUdp;
+    if (!v || !this.active || this.wssMode || !this.socket) return;
+    const r = v.revisar(Date.now());
+    if (r.sondear) {
+      // Al volver al WiFi el móvil puede tener otra IP, y el TicTac solo
+      // acepta el sondeo con el ID de la IP actual.
+      if (r.primerSondeo) void this.releerIpLocal();
+      this.volverASondear();
+    }
+    if (r.perdida) {
+      console.log('[Infolap] UDP: sin paquetes ni respuesta al sondeo → conexión perdida');
+      this.emitEvent({ type: 'connection-lost' });
+    }
+  }
+
+  /** Sondeo al TicTac ya conocido (no hace falta barrer la subred). */
+  private volverASondear(): void {
+    const sock = this.socket;
+    if (!sock) return;
+    const host = this.opts.manualHost ?? this.serverHost ?? this.cachedHost;
+    const payloads = this.ownProbe ? [this.ownProbe] : this.probePayloads;
+    const send = (payload: Buffer, h: string) => {
+      try { sock.send(payload, 0, payload.length, SERVER_PORT, h); } catch { /* ignore */ }
+    };
+    if (host) for (const p of payloads) send(p, host);
+    // Por si el TicTac cambió de IP (en iOS el broadcast no sale).
+    if (Platform.OS === 'android') for (const p of payloads) send(p, '255.255.255.255');
+  }
+
+  private async releerIpLocal(): Promise<void> {
+    try {
+      const ip = await Network.getIpAddressAsync();
+      const octeto = ip.startsWith('169.254.') ? NaN : parseInt(ip.split('.').pop() ?? '', 10);
+      if (!Number.isFinite(octeto) || octeto < 1 || octeto > 254) return;
+      const probe = buildProbe(octeto);
+      if (this.ownProbe && probe.equals(this.ownProbe)) return;
+      console.log('[Infolap] IP local nueva', ip, '→ sondeo C' + String(octeto).padStart(3, '0'));
+      this.ownProbe = probe;
+      this.probePayloads = [probe];
+      this.volverASondear();
+    } catch { /* se sigue con el sondeo que había */ }
+  }
+
+  /** El WiFi volvió (o la app, a primer plano): reintentar ya. */
+  private redDeVuelta(motivo: MotivoRed): void {
+    if (!this.active) return;
+    if (this.wssMode) {
+      if (this.wsConn || !this.serverHost) return;
+      console.log('[Infolap] red de vuelta (' + motivo + ') → reabriendo el WSS ya');
+      if (this.wsReconnectTimer) { clearTimeout(this.wsReconnectTimer); this.wsReconnectTimer = null; }
+      this.openWss(this.serverHost);
+      return;
+    }
+    this.vigiaUdp?.forzarSondeo(Date.now());
+  }
+
   // ── Protocolo nuevo (WSS) ───────────────────────────────────────────────
 
   /**
@@ -981,7 +1067,9 @@ export class InfolapSource implements DataSource {
         const wasWss = this.wssMode;
         this.wssMode = true;
         console.log('[Infolap] WSS conectado', url, ready ? '' : '(tarde: se pasa al TicTac nuevo)');
-        if (wasWss) this.emitEvent({ type: 'connection-restored' });
+        // También si se pasa al WSS con el UDP dado por perdido.
+        const udpCaido = this.vigiaUdp?.recibido(Date.now()) ?? false;
+        if (wasWss || udpCaido) this.emitEvent({ type: 'connection-restored' });
         this.marcarProtocolo();
         markReady();
       },

@@ -4,6 +4,8 @@
 //   • source            — DataSource activo (o null antes de descubrir / si falla)
 //   • raceInfo          — info estática devuelta por connect()
 //   • state             — snapshot vivo (LiveState) actualizado por suscripción
+//   • sinConexion       — se perdió la conexión con el cronómetro hace más de
+//                         unos segundos y aún no ha vuelto (ver avisoConexion)
 //   • setSource()       — la pantalla de Discovery lo llama tras connect()
 //   • clearSource()     — desconecta y limpia (e.g. al volver al inicio)
 //
@@ -19,12 +21,14 @@ import type {
   DataSource, LiveState, RaceInfo, RaceStatsSnapshot, SourceEvent,
 } from './types';
 import { emptyLiveState } from './types';
+import { AvisoConexion } from './avisoConexion';
 import { startKeepAlive, stopKeepAlive } from '../../modules/backgroundtts';
 
 interface SourceContextValue {
   source: DataSource | null;
   raceInfo: RaceInfo | null;
   state: LiveState;
+  sinConexion: boolean;
   setSource: (source: DataSource, raceInfo: RaceInfo) => void;
   clearSource: () => void;
   subscribeEvent: (cb: (e: SourceEvent) => void) => () => void;
@@ -37,6 +41,7 @@ export function SourceProvider({ children }: { children: ReactNode }) {
   const [source, setSourceState] = useState<DataSource | null>(null);
   const [raceInfo, setRaceInfo]  = useState<RaceInfo | null>(null);
   const [state, setState]        = useState<LiveState>(emptyLiveState());
+  const [sinConexion, setSinConexion] = useState(false);
 
   // Listeners externos a eventos: cada hook que llame subscribeEvent se
   // registra aquí; cuando llega un SourceEvent lo despachamos a todos.
@@ -56,13 +61,30 @@ export function SourceProvider({ children }: { children: ReactNode }) {
     // siga sonando con la pantalla bloqueada.
     startKeepAlive();
     const unsubState = source.onStateChange(s => setState(s));
+    // Caídas de la conexión: solo se avisan si duran (ver avisoConexion).
+    const aviso = new AvisoConexion();
+    let vigia: ReturnType<typeof setInterval> | null = null;
+    const pararVigia = () => { if (vigia) { clearInterval(vigia); vigia = null; } };
     const unsubEvent = source.onEvent(e => {
+      if (e.type === 'connection-lost') {
+        aviso.perdida(Date.now());
+        if (!vigia) {
+          vigia = setInterval(() => {
+            if (aviso.revisar(Date.now())) { setSinConexion(true); pararVigia(); }
+          }, 1000);
+        }
+      } else if (e.type === 'connection-restored') {
+        pararVigia();
+        if (aviso.recuperada()) setSinConexion(false);
+      }
       for (const cb of eventListeners.current) cb(e);
     });
     const unsubSnap = source.onRaceStatsSnapshot(s => {
       for (const cb of snapshotListeners.current) cb(s);
     });
     return () => {
+      pararVigia();
+      setSinConexion(false);
       unsubState();
       unsubEvent();
       unsubSnap();
@@ -115,8 +137,8 @@ export function SourceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SourceContextValue>(() => ({
-    source, raceInfo, state, setSource, clearSource, subscribeEvent, subscribeSnapshot,
-  }), [source, raceInfo, state, setSource, clearSource, subscribeEvent, subscribeSnapshot]);
+    source, raceInfo, state, sinConexion, setSource, clearSource, subscribeEvent, subscribeSnapshot,
+  }), [source, raceInfo, state, sinConexion, setSource, clearSource, subscribeEvent, subscribeSnapshot]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

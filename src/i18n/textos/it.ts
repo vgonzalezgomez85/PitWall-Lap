@@ -140,6 +140,8 @@ const it: Textos = {
     vozYAjustes: 'Voce e impostazioni',
     restante: 'Rimanente',
     vueltasEstimadas: 'Giri stimati',
+    sinConexion: 'Nessuna connessione con il cronometro',
+    sinConexionTexto: 'Riconnessione in corso… I dati potrebbero non essere aggiornati finché non torna.',
     ultimaVuelta: 'Ultimo giro',
     rapida: 'Veloce',
     mediaCarril: 'Media corsia',
@@ -642,7 +644,29 @@ const it: Textos = {
     notaIdioma: 'Lo storico delle modifiche è disponibile solo in spagnolo.',
   },
 
+  // Globos de ayuda al tocar una etiqueta: qué es cada dato, en una o dos frases.
+  ayuda: {
+    restante: 'Tempo che resta della manche in corso.',
+    vueltasEstimadas: 'Giri che completerai in questa manche se mantieni la tua media: quelli fatti più il tempo rimanente diviso la tua media. Il decimale piccolo è la frazione con cui finiresti. Compare dal 3º giro.',
+    ultimaVuelta: 'Il tuo ultimo giro. Viola: il tuo migliore della manche; verde: entro il 2 %; arancione: più lento. Sotto, la differenza con il tuo migliore.',
+    rapida: 'Il tuo giro più veloce in questa manche.',
+    mediaCarril: 'La tua media sul giro in questa manche, nella corsia in cui corri.',
+    vueltas: 'Giri che hai fatto in questa manche.',
+    posicion: 'La tua posizione nella classifica della gara e quanti partecipano. Con PitWall, la classifica stimata a fine gara.',
+    delante: 'Distacco da chi ti precede subito (giri o, con il TicTac nuovo, secondi) e il suo nome.',
+    detras: 'Distacco da chi ti segue subito (giri o, con il TicTac nuovo, secondi) e il suo nome.',
+    mediaParaSubir: 'Media sul giro che ti serve da qui alla fine per raggiungere chi ti precede in classifica.',
+    salidas: 'Volte che sei uscito di pista in questa manche.',
+    pitStops: 'Soste ai box che hai fatto in questa manche.',
+    proximaManga: 'Numero della prossima manche che corri.',
+    carrilProximo: 'Corsia in cui correrai quella manche.',
+    difAhora: 'Giri di vantaggio su di te (rosso) o di svantaggio (verde) in questo momento, contando la manche in corso.',
+    difFinal: 'Giri di vantaggio o svantaggio a fine gara se entrambi mantenete il ritmo.',
+    limpia: 'Media senza i giri con uscita di pista.',
+  },
+
   ui: {
+    verAyuda: 'Tocca per vedere cos\'è',
     ocultar: 'Nascondi',
     mostrar: 'Mostra',
     mejorVuelta: 'Giro migliore',
@@ -653,6 +677,8 @@ const it: Textos = {
 
   voz: {
     cero: 'zero',
+    conexionPerdida: 'Connessione persa',
+    conexionRecuperada: 'Connessione ripristinata',
     sinTiempo: 'nessun tempo',
     vueltaRapida: (t: string) => `Giro veloce, ${t}`,
     vueltaRapidaPrimero: (t: string) => `Giro veloce, primo, ${t}`,

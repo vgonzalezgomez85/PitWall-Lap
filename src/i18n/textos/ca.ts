@@ -140,6 +140,8 @@ const ca: Textos = {
     vozYAjustes: 'Veu i ajustos',
     restante: 'Restant',
     vueltasEstimadas: 'Voltes estimades',
+    sinConexion: 'Sense connexió amb el cronòmetre',
+    sinConexionTexto: 'Reconnectant… Les dades poden estar desfasades fins que torni.',
     ultimaVuelta: 'Darrera volta',
     rapida: 'Ràpida',
     mediaCarril: 'Mitjana carril',
@@ -642,7 +644,29 @@ const ca: Textos = {
     notaIdioma: 'L\'historial de canvis només està en castellà.',
   },
 
+  // Globos de ayuda al tocar una etiqueta: qué es cada dato, en una o dos frases.
+  ayuda: {
+    restante: 'Temps que queda de la mànega en curs.',
+    vueltasEstimadas: 'Voltes que completaràs en aquesta mànega si mantens la teva mitjana: les fetes més el temps restant entre la teva mitjana. El decimal petit és la coma amb què acabaries. Surt des de la 3a volta.',
+    ultimaVuelta: 'La teva última volta. Morat: la teva millor de la mànega; verd: a menys d\'un 2 % d\'ella; taronja: més lenta. A sota, la diferència amb la teva millor.',
+    rapida: 'La teva volta més ràpida en aquesta mànega.',
+    mediaCarril: 'La teva mitjana de volta en aquesta mànega, al carril on corres.',
+    vueltas: 'Voltes que portes en aquesta mànega.',
+    posicion: 'La teva posició a la classificació de la cursa i quants hi participen. Amb PitWall, la classificació estimada a final de cursa.',
+    delante: 'Diferència amb el que va just davant teu (voltes o, amb el TicTac nou, segons) i el seu nom.',
+    detras: 'Diferència amb el que va just darrere teu (voltes o, amb el TicTac nou, segons) i el seu nom.',
+    mediaParaSubir: 'Mitjana de volta que necessites en el que queda per atrapar el de davant a la classificació.',
+    salidas: 'Vegades que t\'has sortit de pista en aquesta mànega.',
+    pitStops: 'Parades a boxes que portes en aquesta mànega.',
+    proximaManga: 'Número de la propera mànega que et toca córrer.',
+    carrilProximo: 'Carril on correràs aquesta mànega.',
+    difAhora: 'Voltes que et treu (vermell) o li treus (verd) ara mateix, comptant la mànega en curs.',
+    difFinal: 'Voltes que et traurà o li trauràs al final de la cursa si tots dos manteniu el ritme.',
+    limpia: 'Mitjana sense comptar les voltes amb sortida de pista.',
+  },
+
   ui: {
+    verAyuda: 'Toca per veure què és',
     ocultar: 'Amaga',
     mostrar: 'Mostra',
     mejorVuelta: 'Millor volta',
@@ -653,6 +677,8 @@ const ca: Textos = {
 
   voz: {
     cero: 'zero',
+    conexionPerdida: 'Connexió perduda',
+    conexionRecuperada: 'Connexió recuperada',
     sinTiempo: 'sense temps',
     vueltaRapida: (t: string) => `Volta ràpida, ${t}`,
     vueltaRapidaPrimero: (t: string) => `Volta ràpida, primer, ${t}`,

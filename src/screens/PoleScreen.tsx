@@ -20,6 +20,7 @@ import { PitWallSource } from '../data/PitWallSource';
 import { useDataSource } from '../data/sourceContext';
 import { useVoice } from '../voice/useVoice';
 import { useIdioma } from '../i18n/IdiomaContext';
+import AvisoSinConexion from '../ui/AvisoSinConexion';
 import BackButton from '../ui/BackButton';
 import type { PoleEntry, PoleSnapshot } from '../data/types';
 import type { RootStackParamList } from '../navigation';
@@ -146,6 +147,7 @@ export default function PoleScreen({ route, navigation }: Props) {
         <BackButton />
         <Text style={styles.title}>Pole Position</Text>
         <Text style={styles.subtitle}>{t.pole.eligeSalida(String(pole.poleLane ?? '—'))}</Text>
+        <AvisoSinConexion />
         <FlatList
           data={pole.startingOrder}
           keyExtractor={e => String(e.entryId)}
@@ -167,6 +169,7 @@ export default function PoleScreen({ route, navigation }: Props) {
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: 24 }}>
       <BackButton />
       <Text style={styles.kind}>{t.pole.cabecera(String(pole.poleLane ?? '—'))}</Text>
+      <AvisoSinConexion style={styles.avisoConexion} />
 
       {isMyTurn ? (
         <>
@@ -273,6 +276,7 @@ function PickerRow({ entry, onPick }: { entry: PoleEntry; onPick: () => void }) 
 }
 
 const styles = StyleSheet.create({
+  avisoConexion: { marginBottom: 8 },
   root: { flex: 1, padding: 20, backgroundColor: '#0a0d13' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   title: { color: colors.text, fontSize: 26, fontWeight: '700', marginTop: 4 },

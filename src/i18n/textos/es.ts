@@ -139,6 +139,8 @@ const es = {
     vozYAjustes: 'Voz y ajustes',
     restante: 'Restante',
     vueltasEstimadas: 'Vueltas estimadas',
+    sinConexion: 'Sin conexión con el cronómetro',
+    sinConexionTexto: 'Reconectando… Los datos pueden estar desfasados hasta que vuelva.',
     ultimaVuelta: 'Última vuelta',
     rapida: 'Rápida',
     mediaCarril: 'Media carril',
@@ -641,7 +643,29 @@ const es = {
     notaIdioma: '',
   },
 
+  // Globos de ayuda al tocar una etiqueta: qué es cada dato, en una o dos frases.
+  ayuda: {
+    restante: 'Tiempo que queda de la manga en curso.',
+    vueltasEstimadas: 'Vueltas que completarás en esta manga si mantienes tu media: las hechas más el tiempo restante entre tu media. El decimal pequeño es la coma con la que acabarías. Sale desde la 3.ª vuelta.',
+    ultimaVuelta: 'Tu última vuelta. Morado: tu mejor de la manga; verde: a menos de un 2 % de ella; naranja: más lenta. Debajo, la diferencia con tu mejor.',
+    rapida: 'Tu vuelta más rápida en esta manga.',
+    mediaCarril: 'Tu media de vuelta en esta manga, en el carril en el que corres.',
+    vueltas: 'Vueltas que llevas en esta manga.',
+    posicion: 'Tu puesto en la clasificación de la carrera y cuántos participan. Con PitWall, la clasificación estimada a final de carrera.',
+    delante: 'Diferencia con el que va justo delante de ti (vueltas o, con el TicTac nuevo, segundos) y su nombre.',
+    detras: 'Diferencia con el que va justo detrás de ti (vueltas o, con el TicTac nuevo, segundos) y su nombre.',
+    mediaParaSubir: 'Media de vuelta que necesitas en lo que queda para alcanzar al de delante en la clasificación.',
+    salidas: 'Veces que te has salido de pista en esta manga.',
+    pitStops: 'Paradas en boxes que llevas en esta manga.',
+    proximaManga: 'Número de la próxima manga que te toca correr.',
+    carrilProximo: 'Carril en el que correrás esa manga.',
+    difAhora: 'Vueltas que te saca (rojo) o le sacas (verde) ahora mismo, contando la manga en curso.',
+    difFinal: 'Vueltas que te sacará o le sacarás al final de la carrera si ambos mantenéis el ritmo.',
+    limpia: 'Media sin contar las vueltas con salida de pista.',
+  },
+
   ui: {
+    verAyuda: 'Toca para ver qué es',
     ocultar: 'Ocultar',
     mostrar: 'Mostrar',
     mejorVuelta: 'Mejor vuelta',
@@ -654,6 +678,8 @@ const es = {
   voz: {
     // Centésimas "00": en cifra el TTS lo lee como un único cero.
     cero: 'cero',
+    conexionPerdida: 'Conexión perdida',
+    conexionRecuperada: 'Conexión recuperada',
     sinTiempo: 'sin tiempo',
     vueltaRapida: (t: string) => `Vuelta rápida, ${t}`,
     vueltaRapidaPrimero: (t: string) => `Vuelta rápida, primero, ${t}`,

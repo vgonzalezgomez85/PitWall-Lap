@@ -33,11 +33,15 @@ import { SLOTTIME_CAPABILITIES, emptyLiveState } from './types';
 import { marcarCancelada, marcarPausa, marcarTerminada } from './cicloManga';
 import { buildLocalTracking, LaneTracker, MAX_TRACKED } from './laneTracking';
 import { loadRaceRivals, loadRaceTracker, saveRaceRivals, saveRaceTracker } from './trackingStore';
+import { vigilarRed } from './vigiaRed';
 
 // 30s antes de fin de manga: aviso "último minuto". 60s antes: ya pasó.
 // Disparamos exactamente una vez por manga.
 const LAST_MINUTE_MS = 60_000;
 const LAST_30S_MS    = 30_000;
+// Reconexión del socket: la espera entre intentos crece de 1 s hasta este
+// tope (socket.io trae 5 s). En pista cada segundo sin datos cuenta.
+const RECONEXION_MAX_MS = 3_000;
 
 export interface PitWallServerLocation {
   host: string;
@@ -207,6 +211,10 @@ export class PitWallSource implements DataSource {
   /** La última manga terminó con otra detrás: si al arrancar la siguiente no
    *  podemos leer su número del servidor, se avanza uno a mano. */
   private avanzarMangaAlArrancar = false;
+  /** La manga en curso según el servidor ya arrancó (`activeManga.startedAt`). */
+  private mangaArrancada = false;
+  /** Deja de vigilar la red (ver `vigiaRed`). */
+  private pararVigiaRed: (() => void) | null = null;
 
   constructor(
     server: PitWallServerLocation,
@@ -269,7 +277,7 @@ export class PitWallSource implements DataSource {
       currentMangaNum: this.currentMangaNum,
     };
 
-    this.socket = io(baseUrl, { transports: ['websocket'], reconnection: true, query: { client: 'mobile' } });
+    this.socket = this.abrirSocket(baseUrl);
     this.wireSocket(this.socket);
 
     // Control de neumáticos (dotación + cambios). No bloquea el arranque; si la
@@ -329,7 +337,7 @@ export class PitWallSource implements DataSource {
     this.currentMangaNum = null;
     this.currentState = emptyLiveState();
 
-    this.socket = io(baseUrl, { transports: ['websocket'], reconnection: true, query: { client: 'mobile' } });
+    this.socket = this.abrirSocket(baseUrl);
     this.wireTrainingSocket(this.socket);
 
     return {
@@ -344,6 +352,8 @@ export class PitWallSource implements DataSource {
   }
 
   disconnect(): void {
+    this.pararVigiaRed?.();
+    this.pararVigiaRed = null;
     if (this.socket) {
       try { this.socket.disconnect(); } catch { /* ignore */ }
       this.socket = null;
@@ -363,6 +373,60 @@ export class PitWallSource implements DataSource {
     this.snapshotListeners = [];
     this.tireControlState = null;
     this.resolvedRaceId = null;
+  }
+
+  // ── Socket y reconexión ────────────────────────────────────────────────
+
+  /** Socket.io común a carrera, entreno y pole. socket.io reintenta solo si
+   *  la conexión se cae; aquí se cubren los huecos que deja. */
+  private abrirSocket(baseUrl: string): Socket {
+    const socket = io(baseUrl, {
+      transports: ['websocket'],
+      reconnection: true,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: RECONEXION_MAX_MS,
+      query: { client: 'mobile' },
+    });
+    // Si es el servidor quien cierra (p. ej. al reiniciar PitWall Manager),
+    // socket.io NO reintenta: hay que pedirlo a mano.
+    socket.on('disconnect', (reason: string) => {
+      if (reason !== 'io server disconnect') return;
+      setTimeout(() => { if (this.socket === socket) socket.connect(); }, 1000);
+    });
+    // Al volver el WiFi (o la app a primer plano) se reintenta ya, sin esperar
+    // al siguiente intento programado.
+    this.pararVigiaRed?.();
+    this.pararVigiaRed = vigilarRed(motivo => this.reconectarYa(motivo));
+    return socket;
+  }
+
+  private reconectarYa(motivo: string): void {
+    const s = this.socket;
+    if (!s || s.connected) return;
+    console.log('[PitWall] red de vuelta (' + motivo + ') → reconectando ya');
+    // disconnect() anula el reintento pendiente y connect() abre al momento.
+    s.disconnect();
+    s.connect();
+  }
+
+  /** Tras una reconexión: lo que pasó sin socket (una manga que terminó y
+   *  otra que empezó) no llegó por eventos. Se relee la carrera y, si la
+   *  manga en curso cambió, se recoloca al piloto (su turno o descanso). */
+  private async resincronizar(socket: Socket): Promise<void> {
+    const manga = this.currentMangaNum;
+    const tanda = this.currentTandaNum;
+    const ok = await this.refreshCurrentManga();
+    if (!ok || this.socket !== socket) return;
+    if (manga === this.currentMangaNum && tanda === this.currentTandaNum) return;
+    console.log('[PitWall] reconexión: la manga cambió', manga, '→', this.currentMangaNum);
+    if (this.localTrackingOn() && this.localTracker.closeManga()) this.localTrackingChanged();
+    this.avanzarMangaAlArrancar = false;
+    if (this.selectedId) this.selectParticipant(this.selectedId);
+    if (this.mangaArrancada) {
+      this.currentState = { ...this.currentState, estadoManga: 'en-curso' };
+      this.emitState();
+    }
+    socket.emit('standings:request');
   }
 
   // ── Conexión modo pole ────────────────────────────────────────────────
@@ -410,7 +474,7 @@ export class PitWallSource implements DataSource {
     this.polePollTimer = setInterval(() => this.refreshPole(), 2000);
 
     // Socket adicional para capturar la vuelta cantable en cuanto cruza.
-    this.socket = io(baseUrl, { transports: ['websocket'], reconnection: true, query: { client: 'mobile' } });
+    this.socket = this.abrirSocket(baseUrl);
     this.wirePoleSocket(this.socket);
 
     return {
@@ -598,6 +662,7 @@ export class PitWallSource implements DataSource {
   // ── Internals ───────────────────────────────────────────────────────────
 
   private wireSocket(socket: Socket): void {
+    let conectadoAntes = false;
     socket.on('connect', () => {
       console.log('[PitWall] socket connected');
       // Si ya hay una manga corriendo cuando entramos, pedimos standings
@@ -606,6 +671,9 @@ export class PitWallSource implements DataSource {
       // Tras una reconexión el control de neumáticos pudo cambiar mientras no
       // había socket (el evento tires:changed se perdió): re-sincronizamos.
       void this.fetchTires();
+      // Y lo mismo con la manga en curso.
+      if (conectadoAntes) void this.resincronizar(socket);
+      conectadoAntes = true;
       this.emitEvent({ type: 'connection-restored' });
     });
     socket.on('disconnect', () => {
@@ -1001,6 +1069,7 @@ export class PitWallSource implements DataSource {
       const data: RaceCurrentResponse = await res.json();
       this.currentMangaNum = data.activeManga?.number ?? null;
       this.currentTandaNum = data.activeManga?.tandaNum ?? null;
+      this.mangaArrancada = data.activeManga?.startedAt != null;
       this.mangaDurationMs = data.race ? data.race.mangaDurationMin * 60_000 : this.mangaDurationMs;
       // Actualizar plan por si añadieron mangas nuevas
       if (data.participants) {

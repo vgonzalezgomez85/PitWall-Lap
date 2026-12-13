@@ -140,6 +140,8 @@ const en: Textos = {
     vozYAjustes: 'Voice & settings',
     restante: 'Remaining',
     vueltasEstimadas: 'Est. laps',
+    sinConexion: 'No connection to the timer',
+    sinConexionTexto: 'Reconnecting… Data may be out of date until it comes back.',
     ultimaVuelta: 'Last lap',
     rapida: 'Fastest',
     mediaCarril: 'Lane avg',
@@ -642,7 +644,29 @@ const en: Textos = {
     notaIdioma: 'The change log is only available in Spanish.',
   },
 
+  // Globos de ayuda al tocar una etiqueta: qué es cada dato, en una o dos frases.
+  ayuda: {
+    restante: 'Time left in the current heat.',
+    vueltasEstimadas: 'Laps you will complete in this heat if you keep your average: laps done plus the time left divided by your average. The small decimal is the fraction you would finish on. Shown from lap 3.',
+    ultimaVuelta: 'Your last lap. Purple: your best of the heat; green: within 2 % of it; orange: slower. Below, the gap to your best.',
+    rapida: 'Your fastest lap in this heat.',
+    mediaCarril: 'Your average lap in this heat, on the lane you are racing.',
+    vueltas: 'Laps you have done in this heat.',
+    posicion: 'Your place in the race standings and how many are racing. With PitWall, the projected standings at the end of the race.',
+    delante: 'Gap to the driver just ahead of you (laps or, with the new TicTac, seconds) and their name.',
+    detras: 'Gap to the driver just behind you (laps or, with the new TicTac, seconds) and their name.',
+    mediaParaSubir: 'Average lap you need from now on to catch the driver ahead in the standings.',
+    salidas: 'Times you have come off the track in this heat.',
+    pitStops: 'Pit stops you have made in this heat.',
+    proximaManga: 'Number of the next heat you race.',
+    carrilProximo: 'Lane you will race in that heat.',
+    difAhora: 'Laps they are ahead of you (red) or behind you (green) right now, counting the current heat.',
+    difFinal: 'Laps they will be ahead or behind at the end of the race if you both keep your pace.',
+    limpia: 'Average without the laps with an off.',
+  },
+
   ui: {
+    verAyuda: 'Tap to see what this is',
     ocultar: 'Hide',
     mostrar: 'Show',
     mejorVuelta: 'Best lap',
@@ -653,6 +677,8 @@ const en: Textos = {
 
   voz: {
     cero: 'zero',
+    conexionPerdida: 'Connection lost',
+    conexionRecuperada: 'Connection restored',
     sinTiempo: 'no time',
     vueltaRapida: (t: string) => `Fastest lap, ${t}`,
     vueltaRapidaPrimero: (t: string) => `Fastest lap, first, ${t}`,

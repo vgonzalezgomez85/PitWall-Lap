@@ -140,6 +140,8 @@ const pt: Textos = {
     vozYAjustes: 'Voz e definições',
     restante: 'Restante',
     vueltasEstimadas: 'Voltas estimadas',
+    sinConexion: 'Sem ligação ao cronómetro',
+    sinConexionTexto: 'A religar… Os dados podem estar desatualizados até voltar.',
     ultimaVuelta: 'Última volta',
     rapida: 'Rápida',
     mediaCarril: 'Média pista',
@@ -642,7 +644,29 @@ const pt: Textos = {
     notaIdioma: 'O histórico de alterações só está disponível em espanhol.',
   },
 
+  // Globos de ayuda al tocar una etiqueta: qué es cada dato, en una o dos frases.
+  ayuda: {
+    restante: 'Tempo que falta da manga em curso.',
+    vueltasEstimadas: 'Voltas que vais completar nesta manga se mantiveres a tua média: as feitas mais o tempo restante a dividir pela tua média. O decimal pequeno é a fração com que acabarias. Aparece a partir da 3.ª volta.',
+    ultimaVuelta: 'A tua última volta. Roxo: a tua melhor da manga; verde: a menos de 2 % dela; laranja: mais lenta. Por baixo, a diferença para a tua melhor.',
+    rapida: 'A tua volta mais rápida nesta manga.',
+    mediaCarril: 'A tua média de volta nesta manga, na pista em que corres.',
+    vueltas: 'Voltas que levas nesta manga.',
+    posicion: 'A tua posição na classificação da corrida e quantos participam. Com o PitWall, a classificação estimada no fim da corrida.',
+    delante: 'Diferença para quem vai logo à tua frente (voltas ou, com o TicTac novo, segundos) e o seu nome.',
+    detras: 'Diferença para quem vai logo atrás de ti (voltas ou, com o TicTac novo, segundos) e o seu nome.',
+    mediaParaSubir: 'Média de volta de que precisas no que falta para apanhar quem vai à frente na classificação.',
+    salidas: 'Vezes que saíste de pista nesta manga.',
+    pitStops: 'Paragens nas boxes que levas nesta manga.',
+    proximaManga: 'Número da próxima manga que vais correr.',
+    carrilProximo: 'Pista em que vais correr essa manga.',
+    difAhora: 'Voltas que te leva (vermelho) ou que lhe levas (verde) neste momento, contando a manga em curso.',
+    difFinal: 'Voltas que te levará ou que lhe levarás no fim da corrida se ambos mantiverem o ritmo.',
+    limpia: 'Média sem as voltas com saída de pista.',
+  },
+
   ui: {
+    verAyuda: 'Toca para ver o que é',
     ocultar: 'Ocultar',
     mostrar: 'Mostrar',
     mejorVuelta: 'Melhor volta',
@@ -653,6 +677,8 @@ const pt: Textos = {
 
   voz: {
     cero: 'zero',
+    conexionPerdida: 'Ligação perdida',
+    conexionRecuperada: 'Ligação recuperada',
     sinTiempo: 'sem tempo',
     vueltaRapida: (t: string) => `Volta mais rápida, ${t}`,
     vueltaRapidaPrimero: (t: string) => `Volta mais rápida, primeiro, ${t}`,

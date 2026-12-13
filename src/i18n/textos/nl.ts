@@ -140,6 +140,8 @@ const nl: Textos = {
     vozYAjustes: 'Stem en instellingen',
     restante: 'Resterend',
     vueltasEstimadas: 'Geschatte ronden',
+    sinConexion: 'Geen verbinding met de tijdwaarneming',
+    sinConexionTexto: 'Opnieuw verbinden… Gegevens kunnen verouderd zijn tot de verbinding terug is.',
     ultimaVuelta: 'Laatste ronde',
     rapida: 'Snelste',
     mediaCarril: 'Gem. baan',
@@ -642,7 +644,29 @@ const nl: Textos = {
     notaIdioma: 'Het wijzigingslogboek is alleen in het Spaans beschikbaar.',
   },
 
+  // Globos de ayuda al tocar una etiqueta: qué es cada dato, en una o dos frases.
+  ayuda: {
+    restante: 'Resterende tijd van de huidige heat.',
+    vueltasEstimadas: 'Ronden die je in deze heat haalt als je je gemiddelde vasthoudt: de gereden ronden plus de resterende tijd gedeeld door je gemiddelde. Het kleine decimaal is de fractie waarop je zou eindigen. Zichtbaar vanaf ronde 3.',
+    ultimaVuelta: 'Je laatste ronde. Paars: je beste van de heat; groen: binnen 2 % daarvan; oranje: langzamer. Eronder het verschil met je beste.',
+    rapida: 'Je snelste ronde in deze heat.',
+    mediaCarril: 'Je gemiddelde rondetijd in deze heat, op de baan waarop je rijdt.',
+    vueltas: 'Ronden die je in deze heat hebt gereden.',
+    posicion: 'Je plaats in het klassement van de race en hoeveel er meedoen. Met PitWall het verwachte klassement aan het eind van de race.',
+    delante: 'Verschil met wie direct voor je rijdt (ronden of, met de nieuwe TicTac, seconden) en diens naam.',
+    detras: 'Verschil met wie direct achter je rijdt (ronden of, met de nieuwe TicTac, seconden) en diens naam.',
+    mediaParaSubir: 'Gemiddelde rondetijd die je vanaf nu nodig hebt om de rijder voor je in het klassement in te halen.',
+    salidas: 'Aantal keren dat je in deze heat van de baan bent geraakt.',
+    pitStops: 'Pitstops die je in deze heat hebt gemaakt.',
+    proximaManga: 'Nummer van je volgende heat.',
+    carrilProximo: 'Baan waarop je die heat rijdt.',
+    difAhora: 'Ronden die deze rijder nu voor (rood) of achter (groen) op je ligt, de huidige heat meegerekend.',
+    difFinal: 'Ronden die deze rijder aan het eind van de race voor of achter op je ligt als jullie allebei het tempo vasthouden.',
+    limpia: 'Gemiddelde zonder de ronden met een afvaart.',
+  },
+
   ui: {
+    verAyuda: 'Tik om te zien wat dit is',
     ocultar: 'Verbergen',
     mostrar: 'Tonen',
     mejorVuelta: 'Beste ronde',
@@ -653,6 +677,8 @@ const nl: Textos = {
 
   voz: {
     cero: 'nul',
+    conexionPerdida: 'Verbinding verbroken',
+    conexionRecuperada: 'Verbinding hersteld',
     sinTiempo: 'geen tijd',
     vueltaRapida: (t: string) => `Snelste ronde, ${t}`,
     vueltaRapidaPrimero: (t: string) => `Snelste ronde, eerste, ${t}`,

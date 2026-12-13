@@ -18,6 +18,19 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.2.0] — 2026-12-13
+
+### Añadido
+- **Ayuda al tocar una etiqueta.** En **Mi turno** y en **Seguimiento**, las etiquetas de los datos llevan una ⓘ: al tocarlas sale un globo con una explicación breve de qué es ese dato (restante, vueltas estimadas, última vuelta y sus colores, media para subir, diferencia «ahora» / «al final», media limpia…). Se cierra tocando en cualquier sitio. En todos los idiomas.
+- **Aviso de conexión perdida.** Si se pierde la conexión con el cronómetro más de 5 s, **Mi turno** y la pantalla de **pole** lo indican en rojo («Sin conexión con el cronómetro · reconectando…») y la voz dice «Conexión perdida» y, al volver, «Conexión recuperada». También en descanso: sin conexión no llegaría el aviso de tu turno. Los cortes de un par de segundos no se avisan.
+
+### Mejorado
+- **Reconexión tras un corte de WiFi.**
+  - **PitWall**: al volver la conexión se relee la carrera y, si mientras tanto terminó una manga y empezó otra, la app pasa sola a tu turno o a descanso (antes seguía con la manga vieja hasta la siguiente). Los reintentos van cada 1–3 s (antes hasta 5 s), y si el servidor cierra la conexión (p. ej. al reiniciar PitWall Manager) la app vuelve a conectar (antes se quedaba desconectada).
+  - **TicTac antiguo**: si dejan de llegar paquetes, la app vuelve a sondear al TicTac para que la registre de nuevo, también con la IP nueva si el móvil cambió de IP al volver al WiFi. Antes, tras un corte, no volvía a llegar nada hasta salir y volver a conectar.
+  - **TicTac nuevo en iPhone**: la conexión se comprueba cada 15 s (ping), como ya se hacía en Android; una conexión muerta por un corte de WiFi se detecta y se rehace en segundos, en lugar de quedarse colgada.
+  - Al volver el WiFi o la app a primer plano se reintenta al momento, sin esperar al siguiente reintento programado.
+
 ## [2.1.0] — 2026-11-18
 
 ### Añadido

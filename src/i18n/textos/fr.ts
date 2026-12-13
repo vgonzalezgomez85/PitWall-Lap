@@ -140,6 +140,8 @@ const fr: Textos = {
     vozYAjustes: 'Voix et réglages',
     restante: 'Restant',
     vueltasEstimadas: 'Tours estimés',
+    sinConexion: 'Pas de connexion avec le chronométrage',
+    sinConexionTexto: 'Reconnexion… Les données peuvent être décalées jusqu\'à son retour.',
     ultimaVuelta: 'Dernier tour',
     rapida: 'Rapide',
     mediaCarril: 'Moyenne piste',
@@ -642,7 +644,29 @@ const fr: Textos = {
     notaIdioma: 'L\'historique des modifications n\'existe qu\'en espagnol.',
   },
 
+  // Globos de ayuda al tocar una etiqueta: qué es cada dato, en una o dos frases.
+  ayuda: {
+    restante: 'Temps restant de la manche en cours.',
+    vueltasEstimadas: 'Tours que vous ferez dans cette manche en gardant votre moyenne : ceux déjà faits plus le temps restant divisé par votre moyenne. La petite décimale est la fraction sur laquelle vous finiriez. Affiché dès le 3e tour.',
+    ultimaVuelta: 'Votre dernier tour. Violet : votre meilleur de la manche ; vert : à moins de 2 % ; orange : plus lent. En dessous, l\'écart avec votre meilleur.',
+    rapida: 'Votre tour le plus rapide dans cette manche.',
+    mediaCarril: 'Votre moyenne au tour dans cette manche, sur la piste où vous roulez.',
+    vueltas: 'Tours effectués dans cette manche.',
+    posicion: 'Votre place au classement de la course et le nombre de participants. Avec PitWall, le classement estimé en fin de course.',
+    delante: 'Écart avec celui juste devant vous (tours ou, avec le nouveau TicTac, secondes) et son nom.',
+    detras: 'Écart avec celui juste derrière vous (tours ou, avec le nouveau TicTac, secondes) et son nom.',
+    mediaParaSubir: 'Moyenne au tour nécessaire d\'ici la fin pour rattraper celui de devant au classement.',
+    salidas: 'Nombre de sorties de piste dans cette manche.',
+    pitStops: 'Arrêts aux stands effectués dans cette manche.',
+    proximaManga: 'Numéro de votre prochaine manche.',
+    carrilProximo: 'Piste sur laquelle vous roulerez cette manche.',
+    difAhora: 'Tours d\'avance sur vous (rouge) ou de retard (vert) en ce moment, manche en cours comprise.',
+    difFinal: 'Tours d\'avance ou de retard en fin de course si vous gardez tous deux votre rythme.',
+    limpia: 'Moyenne sans les tours avec sortie de piste.',
+  },
+
   ui: {
+    verAyuda: 'Touchez pour voir ce que c\'est',
     ocultar: 'Masquer',
     mostrar: 'Afficher',
     mejorVuelta: 'Meilleur tour',
@@ -653,6 +677,8 @@ const fr: Textos = {
 
   voz: {
     cero: 'zéro',
+    conexionPerdida: 'Connexion perdue',
+    conexionRecuperada: 'Connexion rétablie',
     sinTiempo: 'pas de temps',
     vueltaRapida: (t: string) => `Meilleur tour, ${t}`,
     vueltaRapidaPrimero: (t: string) => `Meilleur tour, premier, ${t}`,

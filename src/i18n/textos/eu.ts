@@ -142,6 +142,8 @@ const eu: Textos = {
     vozYAjustes: 'Ahotsa eta ezarpenak',
     restante: 'Falta',
     vueltasEstimadas: 'Itzuli estimatuak',
+    sinConexion: 'Kronometroarekin konexiorik ez',
+    sinConexionTexto: 'Berriro konektatzen… Datuak zaharkituta egon daitezke itzuli arte.',
     ultimaVuelta: 'Azken itzulia',
     rapida: 'Azkarrena',
     mediaCarril: 'Karrileko b.b.',
@@ -644,7 +646,29 @@ const eu: Textos = {
     notaIdioma: 'Aldaketen historia gaztelaniaz bakarrik dago.',
   },
 
+  // Globos de ayuda al tocar una etiqueta: qué es cada dato, en una o dos frases.
+  ayuda: {
+    restante: 'Uneko mangari geratzen zaion denbora.',
+    vueltasEstimadas: 'Manga honetan osatuko dituzun itzuliak zure batez bestekoa mantenduz gero: egindakoak gehi geratzen den denbora zati zure batez bestekoa. Hamartar txikia amaierako koma da. 3. itzulitik aurrera agertzen da.',
+    ultimaVuelta: 'Zure azken itzulia. Morea: mangako zure onena; berdea: hartatik % 2 baino gutxiagora; laranja: motelagoa. Azpian, zure onenarekiko aldea.',
+    rapida: 'Manga honetako zure itzulirik azkarrena.',
+    mediaCarril: 'Manga honetako zure itzuli-batez bestekoa, korritzen ari zaren errailean.',
+    vueltas: 'Manga honetan daramatzazun itzuliak.',
+    posicion: 'Lasterketaren sailkapenean zure postua eta zenbat parte-hartzaile dauden. PitWall-ekin, lasterketa amaierarako sailkapen estimatua.',
+    delante: 'Zure aurre-aurrean doanarekiko aldea (itzuliak edo, TicTac berriarekin, segundoak) eta haren izena.',
+    detras: 'Zure atze-atzean doanarekiko aldea (itzuliak edo, TicTac berriarekin, segundoak) eta haren izena.',
+    mediaParaSubir: 'Geratzen denean aurrekoa harrapatzeko behar duzun itzuli-batez bestekoa.',
+    salidas: 'Manga honetan pistatik irten zaren aldiak.',
+    pitStops: 'Manga honetan boxetan egindako geldialdiak.',
+    proximaManga: 'Korritu behar duzun hurrengo mangaren zenbakia.',
+    carrilProximo: 'Manga horretan korrituko duzun erraila.',
+    difAhora: 'Orain bertan ateratzen dizkizun (gorria) edo ateratzen dizkiozun (berdea) itzuliak, uneko manga barne.',
+    difFinal: 'Lasterketa amaieran aterako dizkizun edo aterako dizkiozun itzuliak, biek erritmoa mantenduz gero.',
+    limpia: 'Batez bestekoa, pistatik irtendako itzuliak kontatu gabe.',
+  },
+
   ui: {
+    verAyuda: 'Ukitu zer den ikusteko',
     ocultar: 'Ezkutatu',
     mostrar: 'Erakutsi',
     mejorVuelta: 'Itzuli onena',
@@ -655,6 +679,8 @@ const eu: Textos = {
 
   voz: {
     cero: 'zero',
+    conexionPerdida: 'Konexioa galdu da',
+    conexionRecuperada: 'Konexioa berreskuratu da',
     sinTiempo: 'denborarik gabe',
     vueltaRapida: (t: string) => `Itzuli azkarra, ${t}`,
     vueltaRapidaPrimero: (t: string) => `Itzuli azkarra, lehena, ${t}`,

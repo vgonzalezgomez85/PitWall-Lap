@@ -10,6 +10,20 @@
 import ExpoModulesCore
 import Foundation
 
+// Ping periódico, como el `pingInterval` de OkHttp en Android: entre vueltas
+// puede no llegar nada y, si el WiFi se cae, URLSession no se entera de que
+// la conexión ha muerto hasta mucho después. Sin pong a tiempo se da por
+// cerrada y la capa JS reconecta.
+private let intervaloPing: TimeInterval = 15
+private let esperaPong: TimeInterval = 10
+
+/// Marca de «ya contestó», compartida entre el pong y su plazo.
+private final class Contestado {
+  private let lock = NSLock()
+  private var valor = false
+  func marcar() -> Bool { lock.lock(); defer { lock.unlock() }; let antes = valor; valor = true; return antes }
+}
+
 public class InfolapWsModule: Module {
   private let lock = NSLock()
   private var tasks: [Int: URLSessionWebSocketTask] = [:]
@@ -100,6 +114,32 @@ public class InfolapWsModule: Module {
   fileprivate func didOpen(_ task: URLSessionTask) {
     guard let id = Int(task.taskDescription ?? ""), isCurrent(id, task) else { return }
     sendEvent("onOpen", ["id": id])
+    if let ws = task as? URLSessionWebSocketTask { programarPing(id, ws) }
+  }
+
+  private func programarPing(_ id: Int, _ task: URLSessionWebSocketTask) {
+    DispatchQueue.global().asyncAfter(deadline: .now() + intervaloPing) { [weak self] in
+      guard let self = self, self.isCurrent(id, task) else { return }
+      let contestado = Contestado()
+      task.sendPing { [weak self] error in
+        guard let self = self, !contestado.marcar() else { return }
+        if let error = error {
+          self.darPorMuerta(id, task, "ping: \(error.localizedDescription)")
+        } else {
+          self.programarPing(id, task)
+        }
+      }
+      DispatchQueue.global().asyncAfter(deadline: .now() + esperaPong) { [weak self] in
+        guard let self = self, !contestado.marcar() else { return }
+        self.darPorMuerta(id, task, "ping-timeout")
+      }
+    }
+  }
+
+  private func darPorMuerta(_ id: Int, _ task: URLSessionWebSocketTask, _ motivo: String) {
+    guard isCurrent(id, task, remove: true) else { return }
+    sendEvent("onError", ["id": id, "message": motivo])
+    task.cancel(with: .goingAway, reason: nil)
   }
 
   fileprivate func didClose(_ task: URLSessionTask, code: Int, reason: String) {

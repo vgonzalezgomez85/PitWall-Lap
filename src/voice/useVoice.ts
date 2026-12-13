@@ -22,7 +22,7 @@ import { ordinalHablado, type TextosVoz } from '../i18n';
 import type { ClaveAviso } from '../radio/mensajes';
 
 export function useVoice(): { settings: VoiceSettings; toggle: (k: keyof VoiceSettings) => void; update: (p: Partial<VoiceSettings>) => void; ready: boolean } {
-  const { state, raceInfo } = useDataSource();
+  const { state, raceInfo, sinConexion } = useDataSource();
   const { settings, toggle, update, ready } = useVoiceSettings();
   const { t } = useIdioma();
 
@@ -163,11 +163,22 @@ export function useVoice(): { settings: VoiceSettings; toggle: (k: keyof VoiceSe
         }
         break;
       }
-      // connection-*: no se locutan.
+      // connection-*: se locutan con retardo (ver el efecto de sinConexion).
       default:
         break;
     }
   });
+
+  // ── Conexión con el cronómetro ─────────────────────────────────────────
+  // Se dice también en descanso: sin conexión no llegaría el aviso de turno.
+  // `sinConexion` ya viene filtrado (solo caídas de más de unos segundos).
+  const sinConexionAntes = useRef(false);
+  useEffect(() => {
+    const antes = sinConexionAntes.current;
+    sinConexionAntes.current = sinConexion;
+    if (antes === sinConexion || !settingsRef.current.enabled) return;
+    speak(sinConexion ? vozRef.current.conexionPerdida : vozRef.current.conexionRecuperada);
+  }, [sinConexion]);
 
   // ── Ticker periódico para modo avanzado (gaps + medias) ────────────────
   useEffect(() => {
