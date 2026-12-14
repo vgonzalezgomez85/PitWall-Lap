@@ -21,6 +21,8 @@ export type RootStackParamList = {
   Tracking: { raceId: number | string } | undefined;
   History: undefined;
   HistoryDetail: { raceId: number | string };
+  /** La página de resultados guardada de una carrera, sin conexión. */
+  ResultadosCarrera: { raceId: number | string };
   Changelog: undefined;
   Idioma: undefined;
   Ajustes: undefined;

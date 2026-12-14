@@ -1,12 +1,13 @@
-// Descarga y cachea localmente el Excel comparativa de una carrera, para
-// poder abrirlo sin conexión. Lo usan el auto-guardado (al capturar el
-// dossier) y la pantalla de detalle (bajo demanda).
+// Descarga y guarda en el móvil los archivos de una carrera terminada, para
+// abrirlos luego sin conexión: el Excel comparativa y la página de resultados
+// autocontenida (ver `rutasArchivos.ts`). Lo usan el auto-guardado (al llegar
+// el dossier) y la pantalla de detalle del histórico (bajo demanda).
 //
-// De dónde se baja:
+// De dónde se bajan:
 //   1. Del servidor guardado con la carrera, si contesta y la tiene.
 //   2. Si no (otra WiFi, otra IP…), del PitWall que haya en esta red, si tiene
-//      esa misma carrera (`carreraEnServidor`: por nombre y hora, no por id).
-//      Solo si se pide (`buscarEnRed`): lo hace el botón del histórico, no el
+//      esa misma carrera (`carreraEnServidor`: por nombre, hora o resultados;
+//      no por id). Solo si se pide (`buscarEnRed`): lo hace el histórico, no el
 //      guardado automático, que no debe barrer la red al cerrar cada tanda.
 
 import { File, Paths } from 'expo-file-system';
@@ -16,38 +17,46 @@ import { servidorResponde } from './alcanceServidor';
 import { carreraEnServidor, type CarreraListada } from './carreraEnServidor';
 import { discover } from './discovery';
 import { updateSnapshot } from './historyStore';
-import { rutaExcelMovil, rutasExcel } from './rutasExcel';
+import { rutaMovil, rutasArchivo, type ArchivoCarrera } from './rutasArchivos';
 
 /**
  * Por qué no se pudo:
- *   • sin-servidor — la carrera no es de PitWall (no hay Excel que bajar);
+ *   • sin-servidor — la carrera no es de PitWall (no hay archivos que bajar);
  *   • inalcanzable — ni su servidor contesta ni hay otro PitWall en la red;
  *   • no-esta      — hay un PitWall en la red, pero no tiene esta carrera;
- *   • rechazado    — el servidor la tiene pero no da el Excel (anterior a
- *                    1.76.0: solo en la ruta de la web, cerrada al móvil).
+ *   • rechazado    — el servidor la tiene pero no da el archivo (versión
+ *                    anterior: solo en la ruta de la web, cerrada al móvil).
  */
-export type ResultadoExcel =
+export type ResultadoDescarga =
   | { ok: true; uri: string }
   | { ok: false; motivo: 'sin-servidor' | 'inalcanzable' | 'rechazado' }
   | { ok: false; motivo: 'no-esta'; servidor: string };
 
-export interface OpcionesExcel {
+export interface OpcionesDescarga {
   /** Si el servidor guardado no vale, buscar otro PitWall en la red. */
   buscarEnRed?: boolean;
   /** Avisa cuando empieza esa búsqueda (tarda unos segundos). */
   alBuscar?: () => void;
 }
 
-export async function ensureExcelLocal(
+const LOCAL: Record<ArchivoCarrera, { campo: 'excelLocalPath' | 'resultadosLocalPath'; ext: string }> = {
+  excel: { campo: 'excelLocalPath', ext: 'xlsx' },
+  resultados: { campo: 'resultadosLocalPath', ext: 'html' },
+};
+
+export async function asegurarArchivo(
   snap: RaceStatsSnapshot,
-  { buscarEnRed = false, alBuscar }: OpcionesExcel = {},
-): Promise<ResultadoExcel> {
+  archivo: ArchivoCarrera,
+  { buscarEnRed = false, alBuscar }: OpcionesDescarga = {},
+): Promise<ResultadoDescarga> {
   // ¿Ya está descargado y el fichero sigue ahí?
-  if (snap.excelLocalPath) {
+  const yaLocal = snap[LOCAL[archivo].campo];
+  if (yaLocal) {
     try {
-      if (new File(snap.excelLocalPath).exists) return { ok: true, uri: snap.excelLocalPath };
+      if (new File(yaLocal).exists) return { ok: true, uri: yaLocal };
     } catch { /* ruta inválida → re-descargamos */ }
   }
+  // Solo las carreras de PitWall traen archivos (las de TicTac no).
   if (!snap.excelPath) return { ok: false, motivo: 'sin-servidor' };
 
   // 1. El servidor guardado. Primero se comprueba que conteste (si no, cada
@@ -56,7 +65,7 @@ export async function ensureExcelLocal(
   const guardado = snap.serverBaseUrl ?? null;
   if (guardado && (await servidorResponde(guardado))) {
     const carrera = await carreraEnServidor(guardado, snap);
-    if (carrera) return descargarDe(snap, guardado, carrera);
+    if (carrera) return descargarDe(snap, archivo, guardado, carrera);
   }
 
   // 2. El PitWall que haya en esta red.
@@ -67,23 +76,28 @@ export async function ensureExcelLocal(
   const base = `http://${encontrado.server.host}:${encontrado.server.port}`;
   const carrera = await carreraEnServidor(base, snap);
   if (!carrera) return { ok: false, motivo: 'no-esta', servidor: encontrado.server.host };
-  return descargarDe(snap, base, carrera);
+  return descargarDe(snap, archivo, base, carrera);
 }
 
 async function descargarDe(
   snap: RaceStatsSnapshot,
+  archivo: ArchivoCarrera,
   base: string,
   carrera: CarreraListada,
-): Promise<ResultadoExcel> {
-  const target = new File(Paths.document, `history-${snap.raceId}.xlsx`);
-  const excelPath = rutaExcelMovil(carrera.id);
+): Promise<ResultadoDescarga> {
+  const { campo, ext } = LOCAL[archivo];
+  const target = new File(Paths.document, `history-${snap.raceId}.${ext}`);
   // Primero la API móvil; la de la web solo para servidores antiguos.
-  for (const ruta of rutasExcel(excelPath)) {
+  for (const ruta of rutasArchivo(archivo, carrera.id)) {
     try {
       try { if (target.exists) target.delete(); } catch { /* ignore */ }
       const file = await File.downloadFileAsync(`${base}${ruta}`, target);
-      // Se recuerda dónde estaba, por si hay que volver a bajarlo.
-      await updateSnapshot(snap.raceId, { excelLocalPath: file.uri, serverBaseUrl: base, excelPath });
+      // Se recuerda dónde estaba la carrera, por si hay que volver a bajar algo.
+      await updateSnapshot(snap.raceId, {
+        [campo]: file.uri,
+        serverBaseUrl: base,
+        excelPath: rutaMovil('excel', carrera.id),
+      });
       return { ok: true, uri: file.uri };
     } catch { /* esa ruta no (403, 404…): la siguiente */ }
   }

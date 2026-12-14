@@ -18,6 +18,14 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.4.0] — 2026-12-14
+
+### Añadido
+- **Página de resultados dentro de la app.** En **Histórico** → la carrera → **Ver resultados** se abre la página de resultados de PitWall Manager (la de «Exportar para GitHub»: clasificación, gráficos y datos), descargada al móvil y sin necesidad de conexión. Se guarda sola al terminar la carrera, junto con el Excel y el seguimiento; si no estaba, se busca como el Excel (su servidor o el PitWall de la red). Hace falta PitWall Manager 1.77.0 o posterior.
+
+### Mejorado
+- **El histórico reconoce una carrera aunque se haya reabierto.** Reabrir una carrera terminada en PitWall Manager le cambia las horas de inicio y fin, y la app dejaba de reconocerla al buscarla en el servidor («no tiene esta carrera»). Ahora, si el nombre coincide pero las horas no, se comparan los resultados: los mismos participantes y ninguno con menos vueltas. Otra edición con el mismo nombre no se confunde.
+
 ## [2.3.2] — 2026-12-14
 
 ### Mejorado

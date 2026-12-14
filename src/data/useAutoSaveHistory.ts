@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 
 import { useDataSource } from './sourceContext';
 import { getSnapshot, saveSnapshot } from './historyStore';
-import { ensureExcelLocal } from './excelCache';
+import { asegurarArchivo } from './descargasCarrera';
 import { seguimientoParaHistorial } from './historialSeguimiento';
 
 export function useAutoSaveHistory(): void {
@@ -26,9 +26,13 @@ export function useAutoSaveHistory(): void {
       const completo = seguimiento ? { ...snap, seguimiento } : snap;
       await saveSnapshot(completo);
       console.log('[history] auto-saved snapshot for race', snap.raceId, seguimiento ? '(con seguimiento)' : '');
-      // Best-effort: descargar el Excel ya, con el servidor a mano, para
-      // poder abrirlo luego sin conexión. Si falla, se baja bajo demanda.
-      void ensureExcelLocal(completo);
+      // Best-effort: bajar ya el Excel y la página de resultados, con el
+      // servidor a mano, para abrirlos luego sin conexión. Si falla, se bajan
+      // bajo demanda. Uno detrás de otro: cada uno parchea el snapshot guardado.
+      void (async () => {
+        await asegurarArchivo(completo, 'excel');
+        await asegurarArchivo(completo, 'resultados');
+      })();
     });
   }, [subscribeSnapshot]);
 }

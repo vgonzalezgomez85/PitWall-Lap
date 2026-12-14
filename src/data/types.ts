@@ -257,6 +257,9 @@ export interface RaceStatsSnapshot {
   serverBaseUrl?: string;
   /** Ruta local (file://) del Excel ya descargado, para abrirlo sin conexión. */
   excelLocalPath?: string;
+  /** Ruta local (file://) de la página de resultados autocontenida («Exportar
+   *  para GitHub» de PitWall Manager), para verla en la app sin conexión. */
+  resultadosLocalPath?: string;
   standings: {
     position: number;
     entityId: number | string;

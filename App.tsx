@@ -29,6 +29,7 @@ import StrategyScreen    from './src/screens/StrategyScreen';
 import TrackingScreen    from './src/screens/TrackingScreen';
 import HistoryScreen     from './src/screens/HistoryScreen';
 import HistoryDetailScreen from './src/screens/HistoryDetailScreen';
+import ResultadosCarreraScreen from './src/screens/ResultadosCarreraScreen';
 import ChangelogScreen from './src/screens/ChangelogScreen';
 import IdiomaScreen from './src/screens/IdiomaScreen';
 import { IdiomaProvider } from './src/i18n/IdiomaContext';
@@ -89,6 +90,7 @@ function AppInner() {
           <Stack.Screen name="Tracking"      component={TrackingScreen} />
           <Stack.Screen name="History"       component={HistoryScreen} />
           <Stack.Screen name="HistoryDetail" component={HistoryDetailScreen} />
+          <Stack.Screen name="ResultadosCarrera" component={ResultadosCarreraScreen} />
           <Stack.Screen name="Changelog"     component={ChangelogScreen} />
           <Stack.Screen name="Idioma"        component={IdiomaScreen} />
           <Stack.Screen name="Ajustes"       component={AjustesScreen} />

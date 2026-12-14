@@ -9,10 +9,10 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as Sharing from 'expo-sharing';
 
 import { getSnapshot, saveSnapshot } from '../data/historyStore';
-import { ensureExcelLocal } from '../data/excelCache';
+import { asegurarArchivo } from '../data/descargasCarrera';
 import { hostDe } from '../data/alcanceServidor';
 import { getCachedHost } from '../data/discovery';
-import { rutaExcelMovil } from '../data/rutasExcel';
+import { rutaMovil, type ArchivoCarrera } from '../data/rutasArchivos';
 import type { RaceStatsSnapshot } from '../data/types';
 import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
@@ -42,7 +42,8 @@ function formatDate(iso: string | null | undefined, locale: string): string {
 export default function HistoryDetailScreen({ route, navigation }: Props) {
   const { raceId } = route.params;
   const [snap, setSnap] = useState<RaceStatsSnapshot | null | undefined>(undefined);
-  const [downloading, setDownloading] = useState(false);
+  /** Archivo que se está bajando (o abriendo), y si se busca servidor en la red. */
+  const [ocupado, setOcupado] = useState<ArchivoCarrera | null>(null);
   const [buscando, setBuscando] = useState(false);
   const { t, locale } = useIdioma();
 
@@ -67,7 +68,7 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
           format: data.race.format,
           startedAt: data.race.startedAt,
           finishedAt: data.race.finishedAt,
-          excelPath: rutaExcelMovil(data.race.id),
+          excelPath: rutaMovil('excel', data.race.id),
           serverBaseUrl: `http://${host}:3000`,
           standings: data.standings,
         };
@@ -80,27 +81,47 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
     return () => { cancelled = true; };
   }, [raceId]);
 
+  /** Baja el archivo (si no está ya en el móvil) y avisa si no se pudo. */
+  async function conseguir(archivo: ArchivoCarrera): Promise<string | null> {
+    if (!snap) return null;
+    const r = await asegurarArchivo(snap, archivo, { buscarEnRed: true, alBuscar: () => setBuscando(true) });
+    setBuscando(false);
+    if (!r.ok) {
+      const h = t.historial;
+      Alert.alert(
+        archivo === 'excel' ? h.excelNoDisp : h.resultadosNoDisp,
+        r.motivo === 'no-esta' ? h.descargaNoEsta(r.servidor)
+          : r.motivo === 'inalcanzable' && snap.serverBaseUrl ? h.descargaInalcanzable(hostDe(snap.serverBaseUrl))
+          : r.motivo === 'rechazado' ? h.descargaRechazada(archivo === 'excel' ? '1.76.0' : '1.77.0')
+          : h.excelNoDispTexto,
+      );
+      return null;
+    }
+    // Se relee: la descarga guardó la ruta local y, si salió de otro servidor, cuál.
+    const actualizado = await getSnapshot(snap.raceId);
+    if (actualizado) setSnap(actualizado);
+    return r.uri;
+  }
+
+  async function verResultados() {
+    if (!snap) return;
+    setOcupado('resultados');
+    try {
+      if (await conseguir('resultados')) navigation.push('ResultadosCarrera', { raceId: snap.raceId });
+    } catch (e) {
+      Alert.alert(t.comun.error, (e as Error)?.message ?? String(e));
+    } finally {
+      setOcupado(null);
+      setBuscando(false);
+    }
+  }
+
   async function openExcel() {
     if (!snap) return;
-    setDownloading(true);
+    setOcupado('excel');
     try {
-      const excel = await ensureExcelLocal(snap, { buscarEnRed: true, alBuscar: () => setBuscando(true) });
-      setBuscando(false);
-      if (!excel.ok) {
-        Alert.alert(
-          t.historial.excelNoDisp,
-          excel.motivo === 'no-esta' ? t.historial.excelNoEsta(excel.servidor)
-            : excel.motivo === 'inalcanzable' && snap.serverBaseUrl
-              ? t.historial.excelInalcanzable(hostDe(snap.serverBaseUrl))
-            : excel.motivo === 'rechazado' ? t.historial.excelRechazado
-            : t.historial.excelNoDispTexto,
-        );
-        return;
-      }
-      const local = excel.uri;
-      // Lo vuelve a leer: si salió de otro servidor, la descarga guardó cuál.
-      const actualizado = await getSnapshot(snap.raceId);
-      setSnap(s => (s ? { ...(actualizado ?? s), excelLocalPath: local } : s));
+      const local = await conseguir('excel');
+      if (!local) return;
       const can = await Sharing.isAvailableAsync();
       if (!can) {
         Alert.alert(t.historial.compartirNoDisp, t.historial.compartirNoDispTexto);
@@ -114,7 +135,7 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
     } catch (e) {
       Alert.alert(t.comun.error, (e as Error)?.message ?? String(e));
     } finally {
-      setDownloading(false);
+      setOcupado(null);
       setBuscando(false);
     }
   }
@@ -144,15 +165,27 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
         {snap.format === 'team' ? t.historial.porEquipos : t.historial.individual} · {formatDate(snap.finishedAt, locale)}
       </Text>
 
-      {(snap.excelLocalPath || (snap.excelPath && snap.serverBaseUrl)) && (
+      {(snap.resultadosLocalPath || snap.excelPath) && (
         <TouchableOpacity
-          style={[styles.excelBtn, downloading && styles.excelBtnDisabled]}
+          style={[styles.resultadosBtn, ocupado != null && styles.excelBtnDisabled]}
+          onPress={verResultados}
+          disabled={ocupado != null}
+        >
+          <Text style={styles.resultadosBtnText}>
+            {ocupado === 'resultados' ? (buscando ? t.historial.buscandoServidor : t.historial.abriendo)
+              : t.historial.verResultados}
+          </Text>
+        </TouchableOpacity>
+      )}
+
+      {(snap.excelLocalPath || snap.excelPath) && (
+        <TouchableOpacity
+          style={[styles.excelBtn, ocupado != null && styles.excelBtnDisabled]}
           onPress={openExcel}
-          disabled={downloading}
+          disabled={ocupado != null}
         >
           <Text style={styles.excelBtnText}>
-            {buscando ? t.historial.buscandoServidor
-              : downloading ? t.historial.abriendo
+            {ocupado === 'excel' ? (buscando ? t.historial.buscandoServidor : t.historial.abriendo)
               : snap.excelLocalPath ? t.historial.abrirExcel
               : t.historial.descargarExcel}
           </Text>
@@ -207,8 +240,13 @@ const styles = StyleSheet.create({
   rowName: { color: '#fff', fontSize: 17, fontWeight: '600' },
   rowMeta: { color: '#9aa3ad', fontSize: 12, marginTop: 4 },
 
-  excelBtn: {
+  resultadosBtn: {
     marginTop: 16, paddingVertical: 12, paddingHorizontal: 16,
+    backgroundColor: colors.accentFill, borderRadius: 8, alignItems: 'center',
+  },
+  resultadosBtnText: { color: colors.onAccent, fontSize: 15, fontWeight: '700' },
+  excelBtn: {
+    marginTop: 10, paddingVertical: 12, paddingHorizontal: 16,
     backgroundColor: '#1f5f2a', borderRadius: 8, alignItems: 'center',
   },
   excelBtnDisabled: { opacity: 0.5 },

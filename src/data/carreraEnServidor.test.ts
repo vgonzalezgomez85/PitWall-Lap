@@ -1,53 +1,111 @@
-import { buscarCarrera, carreraEnServidor, type CarreraListada } from './carreraEnServidor';
+import { candidatas, carreraEnServidor, mismosResultados, type CarreraListada } from './carreraEnServidor';
+import type { RaceStatsSnapshot } from './types';
+
+type Clasificacion = RaceStatsSnapshot['standings'];
+
+function clasif(filas: [string, number][]): Clasificacion {
+  return filas.map(([name, totalLaps], i) => ({
+    position: i + 1, entityId: i + 1, entityType: 'team', name, totalLaps,
+    bestLapMs: null, avgLapMs: null, totalTimeMs: null, mangasRaced: 1,
+  }));
+}
+
+const equipos = clasif([['Rojo', 500], ['Azul', 498], ['Verde', 490], ['Negro', 480], ['Blanco', 470]]);
 
 const lista: CarreraListada[] = [
+  // Reabierta hoy: las horas ya no son las del día que se corrió.
   { id: 82, name: '1000 KM EL SOT', startedAt: '2026-12-14T10:30:54.780Z', finishedAt: '2026-12-14T10:31:19.791Z' },
   { id: 12, name: 'Copa Slot.it Llinars', startedAt: '2026-12-10T18:00:00.000Z', finishedAt: '2026-12-10T21:40:00.000Z' },
 ];
 
-describe('buscarCarrera', () => {
-  it('la reconoce por nombre y hora de fin aunque el id sea otro', () => {
-    const r = buscarCarrera(lista, { raceId: 40, name: ' copa slot.it llinars ', startedAt: '', finishedAt: '2026-12-10T21:40:00.000Z' });
-    expect(r?.id).toBe(12);
+/** Servidor falso: la lista y los resultados de cada carrera. */
+function servidor(resultados: Record<number, { format: string; standings: Clasificacion }>, carreras = lista) {
+  return jest.fn(async (url: string) => {
+    if (url.endsWith('/api/mobile/races')) return new Response(JSON.stringify({ races: carreras }));
+    const m = /\/races\/(\d+)\/results$/.exec(url);
+    const r = m ? resultados[Number(m[1])] : undefined;
+    return r
+      ? new Response(JSON.stringify({ race: { format: r.format }, standings: r.standings }))
+      : new Response('', { status: 404 });
+  }) as unknown as typeof fetch & jest.Mock;
+}
+
+const guardada = {
+  raceId: 40, name: '1000 KM EL SOT', format: 'team' as const,
+  startedAt: '2026-12-12T08:15:21.419Z', finishedAt: '2026-12-12T20:27:39.154Z', standings: equipos,
+};
+
+describe('candidatas', () => {
+  it('por nombre; seguras si además coincide la hora', () => {
+    const c = candidatas(lista, { raceId: 1, name: ' copa slot.it llinars ', startedAt: '2026-12-10T18:00:00.000Z', finishedAt: '' });
+    expect(c.seguras.map(r => r.id)).toEqual([12]);
+    expect(c.porComprobar).toEqual([]);
   });
 
-  it('el mismo id con otra carrera no vale', () => {
-    expect(buscarCarrera(lista, { raceId: 82, name: 'Otra carrera', startedAt: '', finishedAt: '2026-12-14T10:31:19.791Z' })).toBeNull();
+  it('mismo nombre con otras horas: por comprobar', () => {
+    const c = candidatas(lista, guardada);
+    expect(c.seguras).toEqual([]);
+    expect(c.porComprobar.map(r => r.id)).toEqual([82]);
   });
 
-  it('el mismo nombre con otra hora de fin es otra carrera', () => {
-    expect(buscarCarrera(lista, { raceId: 82, name: '1000 KM EL SOT', startedAt: '', finishedAt: '2026-11-01T10:00:00.000Z' })).toBeNull();
+  it('otro nombre no es candidata aunque coincidan id u hora', () => {
+    const c = candidatas(lista, { raceId: 82, name: 'Otra', startedAt: '2026-12-14T10:30:54.780Z', finishedAt: '' });
+    expect(c.seguras).toEqual([]);
+    expect(c.porComprobar).toEqual([]);
   });
 
-  it('guardada al cerrar una tanda (sin hora de fin): vale la de inicio', () => {
-    const r = buscarCarrera(lista, { raceId: 3, name: 'Copa Slot.it Llinars', startedAt: '2026-12-10T18:00:00.000Z', finishedAt: '' });
-    expect(r?.id).toBe(12);
+  it('la misma hora escrita de otra forma vale', () => {
+    const c = candidatas(lista, { raceId: 1, name: '1000 KM EL SOT', startedAt: '2026-12-14T11:30:54.780+01:00', finishedAt: '' });
+    expect(c.seguras.map(r => r.id)).toEqual([82]);
+  });
+});
+
+describe('mismosResultados', () => {
+  it('los mismos participantes con las mismas vueltas', () => {
+    expect(mismosResultados(equipos, equipos)).toBe(true);
   });
 
-  it('acepta la misma hora escrita de otra forma', () => {
-    const r = buscarCarrera(lista, { raceId: 82, name: '1000 KM EL SOT', startedAt: '', finishedAt: '2026-12-14T11:31:19.791+01:00' });
-    expect(r?.id).toBe(82);
+  it('guardada a media carrera (menos vueltas) también vale', () => {
+    expect(mismosResultados(clasif([['Rojo', 200], ['Azul', 199], ['Verde', 190], ['Negro', 180], ['Blanco', 170]]), equipos)).toBe(true);
   });
 
-  it('con dos iguales prefiere la del mismo id', () => {
-    const dobles = [...lista, { id: 99, name: '1000 KM EL SOT', startedAt: null, finishedAt: '2026-12-14T10:31:19.791Z' }];
-    expect(buscarCarrera(dobles, { raceId: 99, name: '1000 KM EL SOT', startedAt: '', finishedAt: '2026-12-14T10:31:19.791Z' })?.id).toBe(99);
+  it('otra edición con los mismos equipos no: alguno tiene menos vueltas', () => {
+    expect(mismosResultados(equipos, clasif([['Rojo', 520], ['Azul', 480], ['Verde', 495], ['Negro', 485], ['Blanco', 471]]))).toBe(false);
+  });
+
+  it('pocos participantes en común no', () => {
+    expect(mismosResultados(equipos, clasif([['Rojo', 600], ['Azul', 600], ['Otro', 600]]))).toBe(false);
+  });
+
+  it('sin resultados guardados no se puede comprobar', () => {
+    expect(mismosResultados([], equipos)).toBe(false);
   });
 });
 
 describe('carreraEnServidor', () => {
-  const snap = { raceId: 1, name: 'Copa Slot.it Llinars', startedAt: '', finishedAt: '2026-12-10T21:40:00.000Z' };
+  it('la carrera reabierta (otras horas) se reconoce por sus resultados', async () => {
+    const pedir = servidor({ 82: { format: 'team', standings: equipos } });
+    expect((await carreraEnServidor('http://10.0.0.2:3000', guardada, pedir))?.id).toBe(82);
+    expect(pedir).toHaveBeenCalledWith('http://10.0.0.2:3000/api/mobile/races/82/results');
+  });
 
-  it('pide la lista de terminadas y busca en ella', async () => {
-    const pedir = jest.fn(async () => new Response(JSON.stringify({ races: lista })));
-    expect((await carreraEnServidor('http://10.0.0.2:3000', snap, pedir as unknown as typeof fetch))?.id).toBe(12);
-    expect(pedir).toHaveBeenCalledWith('http://10.0.0.2:3000/api/mobile/races');
+  it('con la hora coincidente no hace falta mirar resultados', async () => {
+    const pedir = servidor({});
+    const snap = { ...guardada, startedAt: '2026-12-14T10:30:54.780Z' };
+    expect((await carreraEnServidor('http://x', snap, pedir))?.id).toBe(82);
+    expect(pedir).toHaveBeenCalledTimes(1);
+  });
+
+  it('mismo nombre pero otros resultados u otro formato: no está', async () => {
+    const otra = clasif([['Rojo', 10], ['Azul', 10], ['Verde', 10], ['Negro', 10], ['Blanco', 10]]);
+    expect(await carreraEnServidor('http://x', guardada, servidor({ 82: { format: 'team', standings: otra } }))).toBeNull();
+    expect(await carreraEnServidor('http://x', guardada, servidor({ 82: { format: 'individual', standings: equipos } }))).toBeNull();
   });
 
   it('null si el servidor falla o no contesta', async () => {
     const mal = jest.fn(async () => new Response('', { status: 500 }));
-    expect(await carreraEnServidor('http://x', snap, mal as unknown as typeof fetch)).toBeNull();
+    expect(await carreraEnServidor('http://x', guardada, mal as unknown as typeof fetch)).toBeNull();
     const caido = jest.fn(async () => { throw new TypeError('Network request failed'); });
-    expect(await carreraEnServidor('http://x', snap, caido as unknown as typeof fetch)).toBeNull();
+    expect(await carreraEnServidor('http://x', guardada, caido as unknown as typeof fetch)).toBeNull();
   });
 });
