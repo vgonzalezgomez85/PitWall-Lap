@@ -274,6 +274,9 @@ const ca: Textos = {
     porDetras: (v: string) => `${v} v per darrere`,
     empatados: 'Empatats',
     notaDiferencia: 'Diferència de voltes amb les teves: «Ara», amb la mànega en curs; «Al final», la projecció a final de cursa.',
+    notaArchivo: 'Desat en acabar la cursa, amb totes les mànigues.',
+    notaDiferenciaArchivo: 'Diferència de voltes amb les teves al final de la cursa.',
+    noGuardado: 'Aquesta cursa es va desar sense seguiment: no estaves connectat a la cursa amb un participant triat quan va acabar.',
   },
 
   historial: {
@@ -290,6 +293,7 @@ const ca: Textos = {
     abriendo: 'Obrint…',
     abrirExcel: 'Obre l\'Excel comparatiu',
     descargarExcel: 'Descarrega l\'Excel comparatiu',
+    verSeguimiento: 'Veure seguiment',
   },
 
   entrenos: {
@@ -663,6 +667,7 @@ const ca: Textos = {
     difAhora: 'Voltes que et treu (vermell) o li treus (verd) ara mateix, comptant la mànega en curs.',
     difFinal: 'Voltes que et traurà o li trauràs al final de la cursa si tots dos manteniu el ritme.',
     limpia: 'Mitjana sense comptar les voltes amb sortida de pista.',
+    difArchivo: 'Voltes que et va treure (vermell) o li vas treure (verd) en acabar la cursa.',
   },
 
   ui: {

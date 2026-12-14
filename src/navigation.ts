@@ -17,7 +17,8 @@ export type RootStackParamList = {
   Select: { tandaNum?: number } | undefined;
   MyTurn: undefined;
   Strategy: undefined;
-  Tracking: undefined;
+  /** Con `raceId`: el seguimiento guardado en el histórico, sin conexión. */
+  Tracking: { raceId: number | string } | undefined;
   History: undefined;
   HistoryDetail: { raceId: number | string };
   Changelog: undefined;

@@ -276,6 +276,9 @@ const eu: Textos = {
     porDetras: (v: string) => `${v} itzuli atzetik`,
     empatados: 'Berdinduta',
     notaDiferencia: 'Itzuli-aldea zurekin: «Orain», martxan dagoen mangarekin; «Amaieran», lasterketa amaierarako proiekzioa.',
+    notaArchivo: 'Lasterketa amaitzean gordea, manga guztiekin.',
+    notaDiferenciaArchivo: 'Zure itzuliekiko aldea lasterketaren amaieran.',
+    noGuardado: 'Lasterketa hau jarraipenik gabe gorde zen: amaitu zenean ez zeunden lasterketara konektatuta parte-hartzaile bat aukeratuta.',
   },
 
   historial: {
@@ -292,6 +295,7 @@ const eu: Textos = {
     abriendo: 'Irekitzen…',
     abrirExcel: 'Ireki Excel konparatiboa',
     descargarExcel: 'Deskargatu Excel konparatiboa',
+    verSeguimiento: 'Ikusi jarraipena',
   },
 
   entrenos: {
@@ -665,6 +669,7 @@ const eu: Textos = {
     difAhora: 'Orain bertan ateratzen dizkizun (gorria) edo ateratzen dizkiozun (berdea) itzuliak, uneko manga barne.',
     difFinal: 'Lasterketa amaieran aterako dizkizun edo aterako dizkiozun itzuliak, biek erritmoa mantenduz gero.',
     limpia: 'Batez bestekoa, pistatik irtendako itzuliak kontatu gabe.',
+    difArchivo: 'Lasterketa amaitzean zuri atera zizkizun itzuliak (gorria) edo zuk atera zenizkionak (berdea).',
   },
 
   ui: {

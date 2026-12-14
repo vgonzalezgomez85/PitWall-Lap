@@ -274,6 +274,9 @@ const nl: Textos = {
     porDetras: (v: string) => `${v} r achter`,
     empatados: 'Gelijk',
     notaDiferencia: 'Rondeverschil met jou: „Nu” telt de lopende heat mee; „Aan het eind” is de projectie tot het einde van de race.',
+    notaArchivo: 'Opgeslagen aan het einde van de race, met alle heats.',
+    notaDiferenciaArchivo: 'Verschil in ronden met de jouwe aan het einde van de race.',
+    noGuardado: 'Deze race is zonder volgen opgeslagen: je was niet met de race verbonden met een gekozen deelnemer toen die eindigde.',
   },
 
   historial: {
@@ -290,6 +293,7 @@ const nl: Textos = {
     abriendo: 'Openen…',
     abrirExcel: 'Vergelijkings-Excel openen',
     descargarExcel: 'Vergelijkings-Excel downloaden',
+    verSeguimiento: 'Volgen bekijken',
   },
 
   entrenos: {
@@ -663,6 +667,7 @@ const nl: Textos = {
     difAhora: 'Ronden die deze rijder nu voor (rood) of achter (groen) op je ligt, de huidige heat meegerekend.',
     difFinal: 'Ronden die deze rijder aan het eind van de race voor of achter op je ligt als jullie allebei het tempo vasthouden.',
     limpia: 'Gemiddelde zonder de ronden met een afvaart.',
+    difArchivo: 'Ronden die ze aan het einde van de race voor (rood) of achter (groen) op je lagen.',
   },
 
   ui: {

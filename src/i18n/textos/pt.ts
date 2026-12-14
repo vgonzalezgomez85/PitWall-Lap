@@ -274,6 +274,9 @@ const pt: Textos = {
     porDetras: (v: string) => `${v} v atrás`,
     empatados: 'Empatados',
     notaDiferencia: 'Diferença de voltas para ti: «Agora», com a manga em curso; «No final», a projeção para o fim da corrida.',
+    notaArchivo: 'Guardado no fim da corrida, com todas as mangas.',
+    notaDiferenciaArchivo: 'Diferença de voltas em relação às tuas no fim da corrida.',
+    noGuardado: 'Esta corrida foi guardada sem acompanhamento: não estavas ligado à corrida com um participante escolhido quando terminou.',
   },
 
   historial: {
@@ -290,6 +293,7 @@ const pt: Textos = {
     abriendo: 'A abrir…',
     abrirExcel: 'Abrir Excel comparativo',
     descargarExcel: 'Descarregar Excel comparativo',
+    verSeguimiento: 'Ver acompanhamento',
   },
 
   entrenos: {
@@ -663,6 +667,7 @@ const pt: Textos = {
     difAhora: 'Voltas que te leva (vermelho) ou que lhe levas (verde) neste momento, contando a manga em curso.',
     difFinal: 'Voltas que te levará ou que lhe levarás no fim da corrida se ambos mantiverem o ritmo.',
     limpia: 'Média sem as voltas com saída de pista.',
+    difArchivo: 'Voltas de vantagem sobre ti (vermelho) ou de atraso (verde) no fim da corrida.',
   },
 
   ui: {

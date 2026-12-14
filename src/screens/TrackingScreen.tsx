@@ -10,12 +10,17 @@
 //
 // En cada seguido, la diferencia de vueltas con las mías: ahora y la
 // proyectada al final de la carrera, para ver si quedará delante o detrás.
+//
+// Con `raceId` enseña el seguimiento guardado en el histórico al terminar esa
+// carrera: sin conexión y en solo lectura.
 
 import { useCallback, useEffect, useState } from 'react';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 
+import { getSnapshot } from '../data/historyStore';
 import { diferenciasSeguimiento, EMPATE_VUELTAS, ladoDiferencia, type DiferenciaRival } from '../data/diferenciaSeguimiento';
 import { useDataSource } from '../data/sourceContext';
 import { loadTeamPin, saveTeamPin } from '../data/trackingStore';
@@ -23,7 +28,10 @@ import type { TrackingData, TrackingLane, TrackingTeam } from '../data/types';
 import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
 import EtiquetaAyuda from '../ui/EtiquetaAyuda';
+import type { RootStackParamList } from '../navigation';
 import { colors } from '../ui/theme';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'Tracking'>;
 
 const REFRESH_MS = 60_000;
 
@@ -37,7 +45,8 @@ function fmt(ms: number | null): string {
 
 type Status = 'loading' | 'ok' | 'unavailable' | 'error';
 
-export default function TrackingScreen() {
+export default function TrackingScreen({ route }: Props) {
+  const archivo = route.params?.raceId ?? null;
   const { source, raceInfo, state } = useDataSource();
   const [data, setData] = useState<TrackingData | null>(null);
   const [status, setStatus] = useState<Status>('loading');
@@ -62,14 +71,29 @@ export default function TrackingScreen() {
   }, [source]);
 
   useEffect(() => {
+    if (archivo == null) return;
+    let vivo = true;
+    void getSnapshot(archivo).then(snap => {
+      if (!vivo) return;
+      setData(snap?.seguimiento ?? null);
+      setStatus(snap?.seguimiento ? 'ok' : 'unavailable');
+    });
+    return () => { vivo = false; };
+  }, [archivo]);
+
+  useEffect(() => {
+    if (archivo != null) return;
     void refresh();
     const unsub = source?.onTrackingChange?.(() => { void refresh(); });
     const timer = setInterval(() => { void refresh(); }, REFRESH_MS);
     return () => { unsub?.(); clearInterval(timer); };
-  }, [source, refresh]);
+  }, [archivo, source, refresh]);
 
   const me = data?.teams.find(t => t.isMe) ?? null;
-  const diferencias = data ? diferenciasSeguimiento(data.teams, state.projection) : new Map<string, DiferenciaRival>();
+  // Guardado al terminar: sin proyección, la diferencia es la final de verdad.
+  const diferencias = data
+    ? diferenciasSeguimiento(data.teams, archivo == null ? state.projection : null)
+    : new Map<string, DiferenciaRival>();
   const raceId = raceInfo?.source === 'pitwall' ? raceInfo.raceId ?? null : null;
 
   function startEditing() {
@@ -124,7 +148,7 @@ export default function TrackingScreen() {
         <View style={styles.center}>
           {status === 'loading' ? <ActivityIndicator color={colors.accent} /> : (
             <Text style={styles.muted}>
-              {status === 'error' ? g.errorCarga : g.noDisponible}
+              {status === 'error' ? g.errorCarga : archivo != null ? g.noGuardado : g.noDisponible}
             </Text>
           )}
         </View>
@@ -137,9 +161,9 @@ export default function TrackingScreen() {
       <BackButton />
       <Text style={styles.title}>{g.titulo}</Text>
       <Text style={styles.note}>
-        {g.nota}
+        {archivo != null ? g.notaArchivo : g.nota}
         {data.local ? g.notaLocal : ''}
-        {diferencias.size > 0 ? ` ${g.notaDiferencia}` : ''}
+        {diferencias.size > 0 ? ` ${archivo != null ? g.notaDiferenciaArchivo : g.notaDiferencia}` : ''}
       </Text>
 
       {data.teams.map(t => (
@@ -148,10 +172,11 @@ export default function TrackingScreen() {
           team={t}
           hasClean={data.hasClean}
           diferencia={diferencias.get(t.name) ?? null}
+          archivo={archivo != null}
         />
       ))}
 
-      {!editing ? (
+      {archivo != null ? null : !editing ? (
         <Pressable style={styles.outlineBtn} onPress={startEditing}>
           <Text style={styles.outlineBtnText}>
             {data.tracked.length > 0 ? g.cambiarRivales : g.elegirRivales} ({data.tracked.length}/{data.max})
@@ -185,7 +210,7 @@ export default function TrackingScreen() {
         </View>
       )}
 
-      {data.local && (
+      {data.local && archivo == null && (
         <Pressable style={styles.resetBtn} onPress={confirmReset}>
           <Text style={styles.resetBtnText}>{g.reiniciarDatos}</Text>
         </Pressable>
@@ -226,8 +251,8 @@ export default function TrackingScreen() {
   );
 }
 
-function TeamCard({ team, hasClean, diferencia }: {
-  team: TrackingTeam; hasClean: boolean; diferencia: DiferenciaRival | null;
+function TeamCard({ team, hasClean, diferencia, archivo }: {
+  team: TrackingTeam; hasClean: boolean; diferencia: DiferenciaRival | null; archivo: boolean;
 }) {
   const { t } = useIdioma();
   const g = t.seguimiento;
@@ -240,8 +265,9 @@ function TeamCard({ team, hasClean, diferencia }: {
       </View>
       {diferencia && (
         <View style={styles.difRow}>
-          {diferencia.ahora != null && (
-            <Diferencia label={g.difAhora} ayuda={t.ayuda.difAhora} vueltas={diferencia.ahora} decimales={0} />
+          {diferencia.ahora != null && (archivo
+            ? <Diferencia label={g.difFinal} ayuda={t.ayuda.difArchivo} vueltas={diferencia.ahora} decimales={0} />
+            : <Diferencia label={g.difAhora} ayuda={t.ayuda.difAhora} vueltas={diferencia.ahora} decimales={0} />
           )}
           {diferencia.final != null && (
             <Diferencia label={g.difFinal} ayuda={t.ayuda.difFinal} vueltas={diferencia.final} decimales={1} />

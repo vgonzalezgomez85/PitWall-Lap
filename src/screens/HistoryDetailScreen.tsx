@@ -11,6 +11,7 @@ import * as Sharing from 'expo-sharing';
 import { getSnapshot, saveSnapshot } from '../data/historyStore';
 import { ensureExcelLocal } from '../data/excelCache';
 import { getCachedHost } from '../data/discovery';
+import { rutaExcelMovil } from '../data/rutasExcel';
 import type { RaceStatsSnapshot } from '../data/types';
 import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
@@ -37,7 +38,7 @@ function formatDate(iso: string | null | undefined, locale: string): string {
   });
 }
 
-export default function HistoryDetailScreen({ route }: Props) {
+export default function HistoryDetailScreen({ route, navigation }: Props) {
   const { raceId } = route.params;
   const [snap, setSnap] = useState<RaceStatsSnapshot | null | undefined>(undefined);
   const [downloading, setDownloading] = useState(false);
@@ -64,7 +65,7 @@ export default function HistoryDetailScreen({ route }: Props) {
           format: data.race.format,
           startedAt: data.race.startedAt,
           finishedAt: data.race.finishedAt,
-          excelPath: `/races/${data.race.id}/results/xlsx`,
+          excelPath: rutaExcelMovil(data.race.id),
           serverBaseUrl: `http://${host}:3000`,
           standings: data.standings,
         };
@@ -143,6 +144,15 @@ export default function HistoryDetailScreen({ route }: Props) {
         </TouchableOpacity>
       )}
 
+      {snap.seguimiento && (
+        <TouchableOpacity
+          style={styles.seguimientoBtn}
+          onPress={() => navigation.push('Tracking', { raceId: snap.raceId })}
+        >
+          <Text style={styles.seguimientoBtnText}>{t.historial.verSeguimiento}</Text>
+        </TouchableOpacity>
+      )}
+
       <FlatList
         data={snap.standings}
         keyExtractor={s => `${s.entityType}-${s.entityId}`}
@@ -188,4 +198,9 @@ const styles = StyleSheet.create({
   },
   excelBtnDisabled: { opacity: 0.5 },
   excelBtnText: { color: '#fff', fontSize: 15, fontWeight: '600' },
+  seguimientoBtn: {
+    marginTop: 10, paddingVertical: 12, paddingHorizontal: 16,
+    borderWidth: 1, borderColor: colors.accent, borderRadius: 8, alignItems: 'center',
+  },
+  seguimientoBtnText: { color: colors.accent, fontSize: 15, fontWeight: '700' },
 });

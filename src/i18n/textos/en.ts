@@ -274,6 +274,9 @@ const en: Textos = {
     porDetras: (v: string) => `${v} laps behind`,
     empatados: 'Level',
     notaDiferencia: 'Lap gap to you: “Now” includes the current heat; “At the end” is the projection to the end of the race.',
+    notaArchivo: 'Saved when the race finished, with every heat.',
+    notaDiferenciaArchivo: 'Lap difference with yours at the end of the race.',
+    noGuardado: 'This race was saved without tracking: you were not connected to the race with a participant selected when it finished.',
   },
 
   historial: {
@@ -290,6 +293,7 @@ const en: Textos = {
     abriendo: 'Opening…',
     abrirExcel: 'Open comparison Excel',
     descargarExcel: 'Download comparison Excel',
+    verSeguimiento: 'View tracking',
   },
 
   entrenos: {
@@ -663,6 +667,7 @@ const en: Textos = {
     difAhora: 'Laps they are ahead of you (red) or behind you (green) right now, counting the current heat.',
     difFinal: 'Laps they will be ahead or behind at the end of the race if you both keep your pace.',
     limpia: 'Average without the laps with an off.',
+    difArchivo: 'Laps they finished ahead of you (red) or behind you (green) at the end of the race.',
   },
 
   ui: {

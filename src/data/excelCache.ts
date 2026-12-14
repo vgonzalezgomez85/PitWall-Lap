@@ -6,6 +6,7 @@ import { File, Paths } from 'expo-file-system';
 
 import type { RaceStatsSnapshot } from './types';
 import { updateSnapshot } from './historyStore';
+import { rutasExcel } from './rutasExcel';
 
 /**
  * Devuelve la ruta local (file://) del Excel de esta carrera, descargándolo
@@ -20,14 +21,15 @@ export async function ensureExcelLocal(snap: RaceStatsSnapshot): Promise<string 
     } catch { /* ruta inválida → re-descargamos */ }
   }
   if (!snap.serverBaseUrl || !snap.excelPath) return null;
-  try {
-    const target = new File(Paths.document, `history-${snap.raceId}.xlsx`);
-    try { if (target.exists) target.delete(); } catch { /* ignore */ }
-    const url = `${snap.serverBaseUrl}${snap.excelPath}`;
-    const file = await File.downloadFileAsync(url, target);
-    await updateSnapshot(snap.raceId, { excelLocalPath: file.uri });
-    return file.uri;
-  } catch {
-    return null;
+  const target = new File(Paths.document, `history-${snap.raceId}.xlsx`);
+  // Primero la API móvil; la de la web solo para servidores antiguos.
+  for (const ruta of rutasExcel(snap.excelPath)) {
+    try {
+      try { if (target.exists) target.delete(); } catch { /* ignore */ }
+      const file = await File.downloadFileAsync(`${snap.serverBaseUrl}${ruta}`, target);
+      await updateSnapshot(snap.raceId, { excelLocalPath: file.uri });
+      return file.uri;
+    } catch { /* esa ruta no (403, 404, red…): la siguiente */ }
   }
+  return null;
 }

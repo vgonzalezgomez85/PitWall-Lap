@@ -274,6 +274,9 @@ const fr: Textos = {
     porDetras: (v: string) => `${v} t derrière`,
     empatados: 'À égalité',
     notaDiferencia: 'Écart en tours avec toi : « Maintenant » inclut la manche en cours ; « À la fin » est la projection en fin de course.',
+    notaArchivo: 'Enregistré à la fin de la course, avec toutes les manches.',
+    notaDiferenciaArchivo: 'Écart de tours avec les tiens à la fin de la course.',
+    noGuardado: 'Cette course a été enregistrée sans suivi : tu n\'étais pas connecté à la course avec un participant choisi quand elle s\'est terminée.',
   },
 
   historial: {
@@ -290,6 +293,7 @@ const fr: Textos = {
     abriendo: 'Ouverture…',
     abrirExcel: 'Ouvrir l\'Excel comparatif',
     descargarExcel: 'Télécharger l\'Excel comparatif',
+    verSeguimiento: 'Voir le suivi',
   },
 
   entrenos: {
@@ -663,6 +667,7 @@ const fr: Textos = {
     difAhora: 'Tours d\'avance sur vous (rouge) ou de retard (vert) en ce moment, manche en cours comprise.',
     difFinal: 'Tours d\'avance ou de retard en fin de course si vous gardez tous deux votre rythme.',
     limpia: 'Moyenne sans les tours avec sortie de piste.',
+    difArchivo: 'Tours d\'avance sur toi (rouge) ou de retard (vert) à la fin de la course.',
   },
 
   ui: {

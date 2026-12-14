@@ -274,6 +274,9 @@ const it: Textos = {
     porDetras: (v: string) => `${v} g dietro`,
     empatados: 'Pari',
     notaDiferencia: 'Distacco in giri da te: «Ora» con la manche in corso; «Alla fine» è la proiezione a fine gara.',
+    notaArchivo: 'Salvato alla fine della gara, con tutte le manche.',
+    notaDiferenciaArchivo: 'Differenza di giri rispetto ai tuoi a fine gara.',
+    noGuardado: 'Questa gara è stata salvata senza monitoraggio: quando è finita non eri collegato alla gara con un partecipante scelto.',
   },
 
   historial: {
@@ -290,6 +293,7 @@ const it: Textos = {
     abriendo: 'Apertura…',
     abrirExcel: 'Apri Excel comparativo',
     descargarExcel: 'Scarica Excel comparativo',
+    verSeguimiento: 'Vedi monitoraggio',
   },
 
   entrenos: {
@@ -663,6 +667,7 @@ const it: Textos = {
     difAhora: 'Giri di vantaggio su di te (rosso) o di svantaggio (verde) in questo momento, contando la manche in corso.',
     difFinal: 'Giri di vantaggio o svantaggio a fine gara se entrambi mantenete il ritmo.',
     limpia: 'Media senza i giri con uscita di pista.',
+    difArchivo: 'Giri di vantaggio su di te (rosso) o di svantaggio (verde) a fine gara.',
   },
 
   ui: {

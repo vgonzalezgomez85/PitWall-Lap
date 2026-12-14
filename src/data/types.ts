@@ -281,6 +281,9 @@ export interface RaceStatsSnapshot {
       bestLapMs: number | null;
     }[];
   }[];
+  /** Seguimiento por carril (el propio y los seguidos) tal como quedó al
+   *  terminar la carrera, para consultarlo luego sin conexión. */
+  seguimiento?: TrackingData;
 }
 
 export interface DataSource {

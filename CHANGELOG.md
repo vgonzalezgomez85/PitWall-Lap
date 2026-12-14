@@ -18,6 +18,14 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.3.0] — 2026-12-14
+
+### Añadido
+- **El seguimiento se guarda al terminar la carrera.** Si al acabar estás conectado a la carrera con tu equipo o piloto elegido, la app descarga sola el **seguimiento** (tus tablas por carril y las de los rivales que sigues) junto con la clasificación y el Excel. En **Histórico** → la carrera → **Ver seguimiento** se consulta en casa sin conexión, con la diferencia de vueltas final con cada seguido. Funciona en carreras por equipos e individuales de PitWall y con TicTac.
+
+### Corregido
+- **«Excel no disponible» estando conectado.** El Excel comparativa se pedía a una ruta de la web de PitWall Manager que su control de acceso por IP cierra al móvil. Ahora se baja por la API móvil (PitWall Manager ≥ 1.76.0); con servidores anteriores se sigue probando la ruta de siempre. Vale también para las carreras que ya estaban en el histórico.
+
 ## [2.2.0] — 2026-12-13
 
 ### Añadido
