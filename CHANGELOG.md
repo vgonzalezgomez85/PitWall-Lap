@@ -18,6 +18,12 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.4.4] — 2026-12-14
+
+### Corregido
+- **Seguimiento: una carrera individual de otro PitWall con el mismo número recuperaba el seguimiento de la anterior.** En las carreras individuales de PitWall el seguimiento lo acumula el móvil y se guarda por carrera para recuperarlo si la app se cierra a mitad. Se guardaba solo por el número, que cada PitWall pone a su manera: al conectar a la 7 del club después de la 7 de casa, la app podía recuperar las vueltas y los seguidos de la otra. Ahora lo guardado lleva la firma de la carrera (nombre y participantes) y solo se recupera si coincide. No se usa la hora de inicio, que no existe hasta que empieza la carrera y cambia al reabrirla. Lo guardado por versiones anteriores, sin firma, no se recupera.
+- **Seguimiento por equipos: «PIN incorrecto» sin haber escrito nada.** Si el PIN que recordaba el móvil era de otra carrera con el mismo número, al cambiar los seguidos salía el aviso de PIN incorrecto. Ahora pide el PIN sin más, y el aviso sale solo si el PIN que acabas de escribir no vale.
+
 ## [2.4.3] — 2026-12-14
 
 ### Corregido

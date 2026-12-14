@@ -5,9 +5,16 @@
 //     y los datos viven en el servidor);
 //   • PitWall individual: como TicTac (el servidor no lo da), pero guardado
 //     por carrera: no caduca mientras sea la misma carrera.
+//
+// «La misma carrera» no es solo el mismo número: cada PitWall numera las
+// suyas, y la 7 de casa no es la 7 del club. Lo guardado lleva la firma de la
+// carrera (nombre y participantes, ver `firmaCarrera`) y solo se recupera si
+// coincide. No se usa la hora de inicio: es null hasta que la carrera empieza
+// y cambia si se reabre en PitWall Manager.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { normName } from './infolapRace';
 import { LaneTracker } from './laneTracking';
 
 const TRACKER_KEY = '@pitwall/tracking/infolap/data/v1';
@@ -68,34 +75,57 @@ export async function saveTeamPin(raceId: number, team: string, pin: string): Pr
   } catch { /* ignore */ }
 }
 
-/** PitWall individual: el acumulado de esta carrera (null si no hay). */
-export async function loadRaceTracker(raceId: number): Promise<LaneTracker | null> {
+/** Firma de una carrera: su nombre y sus participantes, sin mayúsculas, espacios
+ *  de sobra ni orden. Dos carreras con el mismo número de servidores distintos
+ *  casi nunca coinciden en las dos cosas. */
+export function firmaCarrera(nombre: string, participantes: string[]): string {
+  return [normName(nombre), ...participantes.map(normName).sort()].join('\n');
+}
+
+/** Lo guardado de una carrera, con su firma. */
+interface ConFirma<T> { firma: string; datos: T }
+
+async function leerConFirma(clave: string, firma: string): Promise<unknown | null> {
+  const raw = await AsyncStorage.getItem(clave);
+  if (!raw) return null;
+  const guardado = JSON.parse(raw) as Partial<ConFirma<unknown>> | unknown[];
+  // Sin firma (guardado por una versión anterior) no se sabe de qué carrera es.
+  if (Array.isArray(guardado) || guardado.firma !== firma) return null;
+  return guardado.datos ?? null;
+}
+
+async function escribirConFirma(clave: string, firma: string, datos: unknown): Promise<void> {
+  const guardado: ConFirma<unknown> = { firma, datos };
+  await AsyncStorage.setItem(clave, JSON.stringify(guardado));
+}
+
+/** PitWall individual: el acumulado de esta carrera (null si no hay o es de otra). */
+export async function loadRaceTracker(raceId: number, firma: string): Promise<LaneTracker | null> {
   try {
-    const raw = await AsyncStorage.getItem(RACE_TRACKER_KEY(raceId));
-    return raw ? LaneTracker.fromJSON(JSON.parse(raw)) : null;
+    const datos = await leerConFirma(RACE_TRACKER_KEY(raceId), firma);
+    return datos ? LaneTracker.fromJSON(datos) : null;
   } catch {
     return null;
   }
 }
 
-export async function saveRaceTracker(raceId: number, t: LaneTracker): Promise<void> {
+export async function saveRaceTracker(raceId: number, firma: string, t: LaneTracker): Promise<void> {
   try {
-    await AsyncStorage.setItem(RACE_TRACKER_KEY(raceId), JSON.stringify(t.toJSON()));
+    await escribirConFirma(RACE_TRACKER_KEY(raceId), firma, t.toJSON());
   } catch { /* sin almacenamiento: se pierde al cerrar la app */ }
 }
 
-export async function loadRaceRivals(raceId: number): Promise<string[]> {
+export async function loadRaceRivals(raceId: number, firma: string): Promise<string[]> {
   try {
-    const raw = await AsyncStorage.getItem(RACE_RIVALS_KEY(raceId));
-    const list: unknown = raw ? JSON.parse(raw) : [];
+    const list = await leerConFirma(RACE_RIVALS_KEY(raceId), firma);
     return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
   } catch {
     return [];
   }
 }
 
-export async function saveRaceRivals(raceId: number, names: string[]): Promise<void> {
+export async function saveRaceRivals(raceId: number, firma: string, names: string[]): Promise<void> {
   try {
-    await AsyncStorage.setItem(RACE_RIVALS_KEY(raceId), JSON.stringify(names));
+    await escribirConFirma(RACE_RIVALS_KEY(raceId), firma, names);
   } catch { /* ignore */ }
 }

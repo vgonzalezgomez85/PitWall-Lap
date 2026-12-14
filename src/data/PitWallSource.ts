@@ -32,7 +32,7 @@ import type {
 import { SLOTTIME_CAPABILITIES, emptyLiveState } from './types';
 import { marcarCancelada, marcarPausa, marcarTerminada } from './cicloManga';
 import { buildLocalTracking, LaneTracker, MAX_TRACKED } from './laneTracking';
-import { loadRaceRivals, loadRaceTracker, saveRaceRivals, saveRaceTracker } from './trackingStore';
+import { firmaCarrera, loadRaceRivals, loadRaceTracker, saveRaceRivals, saveRaceTracker } from './trackingStore';
 import { vigilarRed } from './vigiaRed';
 import { pedirConEspera } from './pedirConEspera';
 
@@ -189,6 +189,10 @@ export class PitWallSource implements DataSource {
   /** La lista se cambió en esta sesión: lo guardado ya no la pisa. */
   private localTrackedChanged = false;
   private localTrackerSavedAt = 0;
+  /** Firma de la carrera al conectar (nombre + participantes): lo guardado del
+   *  seguimiento solo se recupera si es de esta carrera y no de otra con el
+   *  mismo número en otro PitWall. */
+  private firmaSeguimiento = '';
   /** Tanda de la manga activa. La numeración de manga es POR TANDA (tanda 2
    *  vuelve a manga 1), así que hace falta la tanda para identificar la manga. */
   private currentTandaNum: number | null = null;
@@ -272,6 +276,7 @@ export class PitWallSource implements DataSource {
     this.baseUrl = baseUrl;
     this.resolvedRaceId = data.race.id;
     this.raceFormat = data.race.format;
+    this.firmaSeguimiento = firmaCarrera(data.race.name, data.participants.map(p => p.name));
     if (this.localTrackingOn()) void this.restoreLocalTracking(data.race.id);
     this.currentState = {
       ...emptyLiveState(),
@@ -1208,7 +1213,7 @@ export class PitWallSource implements DataSource {
 
   private persistLocalTracking(): void {
     this.localTrackerSavedAt = Date.now();
-    if (this.resolvedRaceId != null) void saveRaceTracker(this.resolvedRaceId, this.localTracker);
+    if (this.resolvedRaceId != null) void saveRaceTracker(this.resolvedRaceId, this.firmaSeguimiento, this.localTracker);
   }
 
   private localTrackingChanged(): void {
@@ -1219,7 +1224,8 @@ export class PitWallSource implements DataSource {
   /** Recupera el acumulado y la lista de esta carrera (la app se cerró a mitad).
    *  Si ya han llegado vueltas mientras tanto, gana lo nuevo. */
   private async restoreLocalTracking(raceId: number): Promise<void> {
-    const [saved, names] = await Promise.all([loadRaceTracker(raceId), loadRaceRivals(raceId)]);
+    const firma = this.firmaSeguimiento;
+    const [saved, names] = await Promise.all([loadRaceTracker(raceId, firma), loadRaceRivals(raceId, firma)]);
     if (this.resolvedRaceId !== raceId) return;
     if (saved && this.localTracker.lastActivityAt === 0) this.localTracker = saved;
     if (!this.localTrackedChanged) this.localTracked = names;
@@ -1251,7 +1257,7 @@ export class PitWallSource implements DataSource {
       const self = this.selectedTeamName();
       this.localTracked = names.filter(n => n !== self).slice(0, MAX_TRACKED);
       this.localTrackedChanged = true;
-      if (this.resolvedRaceId != null) await saveRaceRivals(this.resolvedRaceId, this.localTracked);
+      if (this.resolvedRaceId != null) await saveRaceRivals(this.resolvedRaceId, this.firmaSeguimiento, this.localTracked);
       this.notifyTracking();
       return { ok: true };
     }

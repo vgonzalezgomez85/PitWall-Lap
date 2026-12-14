@@ -19,10 +19,10 @@ afterEach(() => { for (const s of abiertas.splice(0)) s.disconnect(); });
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const socket = require('socket.io-client').__socket as import('events').EventEmitter;
 
-function carrera(format: 'team' | 'individual') {
+function carrera(format: 'team' | 'individual', name = 'Sprint') {
   return {
     race: {
-      id: 7, name: 'Sprint', format, type: 'velocidad', status: 'running',
+      id: 7, name, format, type: 'velocidad', status: 'running',
       lanesCount: 4, mangaDurationMin: 3, startedAt: null,
     },
     activeManga: { id: 1, number: 1, tandaNum: 1, startedAt: null },
@@ -34,9 +34,9 @@ function carrera(format: 'team' | 'individual') {
   };
 }
 
-async function conectar(format: 'team' | 'individual') {
+async function conectar(format: 'team' | 'individual', name?: string) {
   socket.removeAllListeners();
-  const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => carrera(format) });
+  const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => carrera(format, name) });
   (global as { fetch: unknown }).fetch = fetchMock;
   const src = new PitWallSource({ host: '1.2.3.4', port: 3000 }, 7);
   abiertas.push(src);
@@ -85,6 +85,46 @@ describe('PitWall individual: seguimiento calculado en el móvil', () => {
     socket.emit('manga:stopped', { nextMangaId: null });
     const d = await src.getTracking();
     expect(d!.teams[0]).toMatchObject({ laps: 0 });
+  });
+
+  describe('al volver a conectar (la app se cerró a mitad)', () => {
+    /** Corre una manga, sigue a Beto y cierra la app. */
+    async function correrYCerrar() {
+      const { src } = await conectar('individual');
+      socket.emit('lap', [vuelta(2, 'Beto', 1, 0, true), vuelta(2, 'Beto', 2, 6500)]);
+      socket.emit('manga:stopped', { nextMangaId: null });
+      await src.setTracked(['Beto']);
+      src.disconnect();
+      abiertas.splice(abiertas.indexOf(src), 1);
+      await new Promise(r => setTimeout(r, 0));   // que acabe de guardar
+    }
+    /** Deja que termine la recuperación, que va en segundo plano al conectar. */
+    const recuperar = () => new Promise(r => setTimeout(r, 0));
+
+    it('la misma carrera recupera el acumulado y los seguidos', async () => {
+      await correrYCerrar();
+      const { src } = await conectar('individual');
+      await recuperar();
+      const d = await src.getTracking();
+      expect(d!.tracked).toEqual(['Beto']);
+      expect(d!.teams.find(t => t.name === 'Beto')).toMatchObject({ laps: 2, bestMs: 6500 });
+    });
+
+    it('otra carrera con el mismo número (otro PitWall) empieza de cero', async () => {
+      await correrYCerrar();
+      const { src } = await conectar('individual', 'Copa del club');
+      await recuperar();
+      const d = await src.getTracking();
+      expect(d!.tracked).toEqual([]);
+      expect(d!.teams.every(t => t.laps === 0)).toBe(true);
+    });
+
+    it('lo guardado por una versión anterior (sin firma) no se recupera', async () => {
+      await AsyncStorage.setItem('@pitwall/tracking/pitwall/7/rivals/v1', JSON.stringify(['Beto']));
+      const { src } = await conectar('individual');
+      await recuperar();
+      expect((await src.getTracking())!.tracked).toEqual([]);
+    });
   });
 
   it('por equipos sigue pidiéndolo al servidor', async () => {

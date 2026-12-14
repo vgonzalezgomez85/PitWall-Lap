@@ -123,7 +123,9 @@ export default function TrackingScreen({ route }: Props) {
       setEditing(false);
       void refresh();
     } else if (res.error === 'pin') {
-      setAskPin({ names, wrong: storedPin != null });
+      // «Incorrecto» solo si lo acaba de teclear: el guardado puede ser de otra
+      // carrera con el mismo número (otro PitWall), y no lo ha escrito ahora.
+      setAskPin({ names, wrong: typedPin != null });
     } else {
       Alert.alert(g.noGuardar, res.error === 'network' ? g.sinConexion : g.noDisponibleCarrera);
     }
