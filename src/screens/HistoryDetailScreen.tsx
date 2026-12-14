@@ -43,6 +43,7 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
   const { raceId } = route.params;
   const [snap, setSnap] = useState<RaceStatsSnapshot | null | undefined>(undefined);
   const [downloading, setDownloading] = useState(false);
+  const [buscando, setBuscando] = useState(false);
   const { t, locale } = useIdioma();
 
   useEffect(() => {
@@ -83,19 +84,23 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
     if (!snap) return;
     setDownloading(true);
     try {
-      const excel = await ensureExcelLocal(snap);
+      const excel = await ensureExcelLocal(snap, { buscarEnRed: true, alBuscar: () => setBuscando(true) });
+      setBuscando(false);
       if (!excel.ok) {
         Alert.alert(
           t.historial.excelNoDisp,
-          excel.motivo === 'inalcanzable' && snap.serverBaseUrl
-            ? t.historial.excelInalcanzable(hostDe(snap.serverBaseUrl))
+          excel.motivo === 'no-esta' ? t.historial.excelNoEsta(excel.servidor)
+            : excel.motivo === 'inalcanzable' && snap.serverBaseUrl
+              ? t.historial.excelInalcanzable(hostDe(snap.serverBaseUrl))
             : excel.motivo === 'rechazado' ? t.historial.excelRechazado
             : t.historial.excelNoDispTexto,
         );
         return;
       }
       const local = excel.uri;
-      setSnap(s => (s ? { ...s, excelLocalPath: local } : s));
+      // Lo vuelve a leer: si salió de otro servidor, la descarga guardó cuál.
+      const actualizado = await getSnapshot(snap.raceId);
+      setSnap(s => (s ? { ...(actualizado ?? s), excelLocalPath: local } : s));
       const can = await Sharing.isAvailableAsync();
       if (!can) {
         Alert.alert(t.historial.compartirNoDisp, t.historial.compartirNoDispTexto);
@@ -110,6 +115,7 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
       Alert.alert(t.comun.error, (e as Error)?.message ?? String(e));
     } finally {
       setDownloading(false);
+      setBuscando(false);
     }
   }
 
@@ -145,7 +151,8 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
           disabled={downloading}
         >
           <Text style={styles.excelBtnText}>
-            {downloading ? t.historial.abriendo
+            {buscando ? t.historial.buscandoServidor
+              : downloading ? t.historial.abriendo
               : snap.excelLocalPath ? t.historial.abrirExcel
               : t.historial.descargarExcel}
           </Text>

@@ -18,6 +18,11 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.3.2] — 2026-12-14
+
+### Mejorado
+- **El Excel del histórico se busca en el PitWall de la red.** Si no se llega al servidor guardado con la carrera (p. ej. el mismo portátil, pero en otra WiFi y con otra IP), al pulsar el botón del Excel la app busca un PitWall en la red («Buscando servidor…») y, si tiene esa carrera, se lo descarga de ahí y lo recuerda para la próxima vez. La carrera se reconoce por su nombre y su hora, no por el número, que cada servidor pone a su manera. Si el PitWall de la red no la tiene, lo dice. También se comprueba en el servidor guardado, por si en esa IP hay ahora otro PitWall.
+
 ## [2.3.1] — 2026-12-14
 
 ### Corregido
