@@ -18,6 +18,11 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.4.2] — 2026-12-14
+
+### Corregido
+- **No encontraba el servidor justo después de actualizar la app (iPhone).** Tras una actualización, iOS tarda un rato en volver a dejar que la app use la red local, y la búsqueda de PitWall se rendía antes y pedía la IP a mano. Ahora, si no lo encuentra, vuelve a probar la última IP conocida un par de veces (cada 1,5 s) antes de pedirla.
+
 ## [2.4.1] — 2026-12-14
 
 ### Mejorado

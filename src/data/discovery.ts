@@ -20,6 +20,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { DataSource, RaceInfo } from './types';
 import { InfolapSource } from './InfolapSource';
+import { reintentar } from './reintentar';
 import { PitWallSource, type PitWallServerLocation } from './PitWallSource';
 
 // iOS NSNetService.resolveWithTimeout en react-native-zeroconf es 5s.
@@ -129,6 +130,9 @@ export function prewarmLocalNetworkPermission(): void {
 // :3000. El primero que responde 2xx es el servidor.
 
 const SCAN_PORT_DEFAULT = 3000;
+/** Pruebas extra a la IP recordada si la búsqueda no encuentra nada, y su pausa. */
+const REINTENTOS_IP_RECORDADA = 2;
+const PAUSA_REINTENTO_MS = 1500;
 const SCAN_PROBE_TIMEOUT_MS = 900;   // por IP; antes 1500 → el barrido se rinde antes
 // IP del último servidor PitWall al que conectamos. En redes de club el mDNS
 // suele estar filtrado y el server puede estar en otra subred, pero el unicast
@@ -245,9 +249,13 @@ export async function discover(opts: DiscoveryOptions): Promise<DiscoveryResult 
     // En PARALELO: IP recordada + mDNS + barrido de subred. El primero que
     // encuentre el servidor gana. La IP recordada es la que salva las redes de
     // club (mDNS filtrado / otra subred): un único unicast a un host conocido.
+    // Si no aparece, la IP recordada se vuelve a probar un par de veces: justo
+    // después de actualizar la app, iOS tarda un rato en dejarla salir a la red
+    // local y los primeros intentos fallan aunque el servidor esté ahí.
     const server: PitWallServerLocation | null = opts.manualHost
       ? { host: opts.manualHost, port: 3000 }
-      : await firstNonNull([probeCachedHost(), probePitWall(), scanSubnetForPitWall()]);
+      : await firstNonNull([probeCachedHost(), probePitWall(), scanSubnetForPitWall()])
+        ?? await reintentar(probeCachedHost, REINTENTOS_IP_RECORDADA, PAUSA_REINTENTO_MS);
     if (!server) return null;
 
     // Smoke-test: comprueba que /api/mobile/races/active responde 2xx.
