@@ -5,7 +5,7 @@
 import { useEffect, useRef } from 'react';
 
 import { useDataSource } from './sourceContext';
-import { getSnapshot, saveSnapshot } from './historyStore';
+import { buscarGuardada, saveSnapshot } from './historyStore';
 import { asegurarArchivo } from './descargasCarrera';
 import { seguimientoParaHistorial } from './historialSeguimiento';
 
@@ -22,9 +22,9 @@ export function useAutoSaveHistory(): void {
       const { source: s, raceInfo: info } = fuente.current;
       // Si el mismo final llega dos veces y esta vez falla, se conserva el guardado.
       const seguimiento = await seguimientoParaHistorial(snap, s, info)
-        ?? (await getSnapshot(snap.raceId))?.seguimiento ?? null;
-      const completo = seguimiento ? { ...snap, seguimiento } : snap;
-      await saveSnapshot(completo);
+        ?? (await buscarGuardada(snap))?.seguimiento ?? null;
+      // Lo guardado lleva su clave del histórico: las descargas la necesitan.
+      const completo = await saveSnapshot(seguimiento ? { ...snap, seguimiento } : snap);
       console.log('[history] auto-saved snapshot for race', snap.raceId, seguimiento ? '(con seguimiento)' : '');
       // Best-effort: bajar ya el Excel y la página de resultados, con el
       // servidor a mano, para abrirlos luego sin conexión. Si falla, se bajan

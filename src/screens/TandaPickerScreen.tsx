@@ -13,6 +13,7 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { PitWallSource } from '../data/PitWallSource';
+import { pedirConEspera, textoDeError } from '../data/pedirConEspera';
 import { useDataSource } from '../data/sourceContext';
 import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
@@ -34,7 +35,7 @@ export default function TandaPickerScreen({ route, navigation }: Props) {
     // Hacemos una "preview" del detalle de la carrera SOLO para conocer
     // las tandas. La conexión real del source se hace cuando el usuario
     // elige tanda (o automáticamente si solo hay una).
-    fetch(`http://${host}:${port}/api/mobile/races/${raceId}`)
+    pedirConEspera(`http://${host}:${port}/api/mobile/races/${raceId}`)
       .then(r => r.json())
       .then((data: { participants: { mangas: { tandaNum: number; isRest: boolean; mangaStatus?: string }[] }[] }) => {
         if (cancelled) return;
@@ -60,7 +61,7 @@ export default function TandaPickerScreen({ route, navigation }: Props) {
         }
       })
       .catch(err => {
-        if (!cancelled) setError(err?.message ?? String(err));
+        if (!cancelled) setError(textoDeError(err, () => t.comun.servidorNoResponde(host)));
       });
     return () => { cancelled = true; };
   }, [host, port, raceId]);
@@ -81,7 +82,7 @@ export default function TandaPickerScreen({ route, navigation }: Props) {
         navigation.push('Select', { tandaNum });
       }
     } catch (err) {
-      setError((err as Error)?.message ?? String(err));
+      setError(textoDeError(err, () => t.comun.servidorNoResponde(host)));
     } finally {
       // Importante: al volver atrás desde Select, esta pantalla sigue
       // montada (native-stack la conserva). Si dejamos `connecting=true`

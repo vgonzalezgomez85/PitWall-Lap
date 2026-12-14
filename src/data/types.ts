@@ -245,6 +245,9 @@ export type SourceEvent =
  */
 export interface RaceStatsSnapshot {
   raceId: number | string;
+  /** Solo en el histórico del móvil: la clave con la que está guardada (ver
+   *  `historialClave.ts`). El `raceId` no vale: cada servidor numera las suyas. */
+  claveHistorial?: string;
   name: string;
   format: 'team' | 'individual';
   startedAt: string;

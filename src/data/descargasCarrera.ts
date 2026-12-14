@@ -16,6 +16,7 @@ import type { RaceStatsSnapshot } from './types';
 import { servidorResponde } from './alcanceServidor';
 import { carreraEnServidor, type CarreraListada } from './carreraEnServidor';
 import { discover } from './discovery';
+import { nombreFichero } from './historialClave';
 import { updateSnapshot } from './historyStore';
 import { rutaMovil, rutasArchivo, type ArchivoCarrera } from './rutasArchivos';
 
@@ -86,14 +87,17 @@ async function descargarDe(
   carrera: CarreraListada,
 ): Promise<ResultadoDescarga> {
   const { campo, ext } = LOCAL[archivo];
-  const target = new File(Paths.document, `history-${snap.raceId}.${ext}`);
+  // Por la clave del histórico: con el número, dos carreras de servidores
+  // distintos con el mismo se pisarían el fichero.
+  const clave = snap.claveHistorial ?? String(snap.raceId);
+  const target = new File(Paths.document, `history-${nombreFichero(clave)}.${ext}`);
   // Primero la API móvil; la de la web solo para servidores antiguos.
   for (const ruta of rutasArchivo(archivo, carrera.id)) {
     try {
       try { if (target.exists) target.delete(); } catch { /* ignore */ }
       const file = await File.downloadFileAsync(`${base}${ruta}`, target);
       // Se recuerda dónde estaba la carrera, por si hay que volver a bajar algo.
-      await updateSnapshot(snap.raceId, {
+      await updateSnapshot(clave, {
         [campo]: file.uri,
         serverBaseUrl: base,
         excelPath: rutaMovil('excel', carrera.id),

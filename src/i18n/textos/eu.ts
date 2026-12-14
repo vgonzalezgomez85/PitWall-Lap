@@ -17,6 +17,7 @@ const eu: Textos = {
     error: 'Errorea',
     cargando: 'Kargatzen…',
     conectando: 'Konektatzen…',
+    servidorNoResponde: (host: string) => `Zerbitzariak (${host}) ez du erantzuten. Egiaztatu pistako PCa piztuta dagoela eta haren WiFian zaudela.`,
     vueltas: (n: number) => itzuli(n),
     carril: (n: number | string) => `${n}. karrila`,
     carrilMin: (n: number | string) => `${n}. karrila`,

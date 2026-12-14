@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+import { pedirConEspera, textoDeError } from '../data/pedirConEspera';
 import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
 import type { RootStackParamList } from '../navigation';
@@ -34,6 +35,8 @@ export default function RacePickerScreen({ route, navigation }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [refrescando, setRefrescando] = useState(false);
   const { t } = useIdioma();
+  const tRef = useRef(t);
+  tRef.current = t;
 
   // Solo vale la respuesta de la última petición, y ninguna tras salir.
   const peticion = useRef(0);
@@ -48,8 +51,8 @@ export default function RacePickerScreen({ route, navigation }: Props) {
     const mia = ++peticion.current;
     setError(null);
     return Promise.all([
-      fetch(`http://${host}:${port}/api/mobile/races/active`).then(r => r.json()),
-      fetch(`http://${host}:${port}/api/mobile/training`).then(r => r.json()),
+      pedirConEspera(`http://${host}:${port}/api/mobile/races/active`).then(r => r.json()),
+      pedirConEspera(`http://${host}:${port}/api/mobile/training`).then(r => r.json()),
     ])
       .then(([racesData, trainingData]: [{ races: RaceBrief[] }, { active: boolean }]) => {
         if (peticion.current !== mia) return;
@@ -76,7 +79,7 @@ export default function RacePickerScreen({ route, navigation }: Props) {
         }
       })
       .catch(err => {
-        if (peticion.current === mia) setError(err?.message ?? String(err));
+        if (peticion.current === mia) setError(textoDeError(err, () => tRef.current.comun.servidorNoResponde(host)));
       });
   }, [host, port, navigation]);
 

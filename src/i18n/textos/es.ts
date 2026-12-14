@@ -14,6 +14,7 @@ const es = {
     error: 'Error',
     cargando: 'Cargando…',
     conectando: 'Conectando…',
+    servidorNoResponde: (host: string) => `El servidor (${host}) no responde. Comprueba que el PC de la pista está encendido y que estás en su WiFi.`,
     vueltas: (n: number) => plural(n, 'vuelta', 'vueltas'),
     carril: (n: number | string) => `Carril ${n}`,
     carrilMin: (n: number | string) => `carril ${n}`,

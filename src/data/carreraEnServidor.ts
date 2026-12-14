@@ -24,9 +24,10 @@ type CarreraGuardada = Pick<RaceStatsSnapshot, 'raceId' | 'name' | 'format' | 's
 /** Parte de los participantes guardados que tienen que estar en el servidor. */
 export const MINIMO_COINCIDENCIA = 0.8;
 
-const norm = (s: string) => s.trim().toLowerCase();
+export const normNombre = (s: string) => s.trim().toLowerCase();
+const norm = normNombre;
 
-function mismaHora(a: string | null | undefined, b: string | null | undefined): boolean {
+export function mismaHora(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) return false;
   const ta = Date.parse(a), tb = Date.parse(b);
   if (Number.isNaN(ta) || Number.isNaN(tb)) return a === b;

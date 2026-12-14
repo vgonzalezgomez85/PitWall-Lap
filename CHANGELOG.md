@@ -18,6 +18,15 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.4.3] — 2026-12-14
+
+### Corregido
+- **Histórico: una carrera de otro PitWall con el mismo número borraba la guardada.** Cada PitWall numera sus carreras, y la 5 del de casa no es la 5 del club, pero el histórico las guardaba por ese número: la segunda pisaba a la primera (y a su Excel y su página de resultados), y la lista del servidor escondía la del club si en el móvil había otra con su número. Ahora cada carrera se guarda con su propia clave, y la misma carrera (al cerrar cada tanda, o reabierta en PitWall Manager) se reconoce por número, nombre y hora o resultados, como al buscarla en el servidor. Las ya guardadas siguen igual.
+- **Histórico: las carreras van en ficheros.** Iban todas en el almacén de ajustes de la app, que en Android tiene un tope de unos 6 MB: con muchas carreras con seguimiento dejaban de guardarse sin avisar. Ahora cada una va en su fichero (`historial/`), y las que ya estaban se pasan solas la primera vez que se abren.
+- **Pantallas que se quedaban en «Cargando…» o «Conectando…» si el servidor no contestaba.** Elegir carrera, tanda, carril de entreno o pole, la conexión con PitWall y la reconexión esperaban sin límite: si el PC de la pista se apagaba o el WiFi se caía, más de un minuto en iPhone. Ahora se rinden a los 8 s y dicen «El servidor (IP) no responde». Con `pedirConEspera.ts`.
+- **Resultados: la lista ya no espera al servidor.** Sale al momento con lo guardado en el móvil, y las carreras del último PitWall se añaden cuando contesta (5 s como máximo). Antes, con el servidor recordado apagado, la lista se quedaba en «Cargando…».
+- **El último PitWall se recuerda con su puerto.** Solo se guardaba la IP y el histórico y los entrenos de competición le hablaban siempre al puerto 3000. Ahora usan el puerto con el que se conectó (el 3000 si es de antes).
+
 ## [2.4.2] — 2026-12-14
 
 ### Corregido

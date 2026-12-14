@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View }
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { getCachedHost } from '../data/discovery';
+import { getCachedServer } from '../data/discovery';
 import {
   entrenoDesdeServidor, pendientesDeDescargar, sesionesDeServidor, type SesionServidor,
 } from '../data/entrenoCompeticion';
@@ -21,7 +21,6 @@ import type { RootStackParamList } from '../navigation';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EntrenosCompeticion'>;
 
-const PUERTO = 3000;
 const ESPERA_MS = 4000;
 
 interface Fila {
@@ -56,16 +55,18 @@ export default function EntrenosCompeticionScreen({ navigation }: Props) {
   const { t, locale } = useIdioma();
   const [locales, setLocales] = useState<Awaited<ReturnType<typeof listEntrenosCompeticion>> | null>(null);
   const [servidor, setServidor] = useState<SesionServidor[] | null>(null);
-  const [host, setHost] = useState<string | null>(null);
+  /** «http://IP:puerto» del último PitWall, o null. */
+  const [base, setBase] = useState<string | null>(null);
   const [bajando, setBajando] = useState<Set<string>>(new Set());
 
   const cargar = useCallback(async () => {
     setLocales(await listEntrenosCompeticion());
-    const h = await getCachedHost();
-    setHost(h);
-    if (!h) { setServidor(null); return; }
+    const s = await getCachedServer();
+    const b = s ? `http://${s.host}:${s.port}` : null;
+    setBase(b);
+    if (!b) { setServidor(null); return; }
     try {
-      setServidor(sesionesDeServidor(await pedirJson(`http://${h}:${PUERTO}/api/mobile/competition-trainings`)));
+      setServidor(sesionesDeServidor(await pedirJson(`${b}/api/mobile/competition-trainings`)));
     } catch {
       setServidor(null);   // sin servidor: solo lo descargado
     }
@@ -74,10 +75,10 @@ export default function EntrenosCompeticionScreen({ navigation }: Props) {
   useFocusEffect(useCallback(() => { void cargar(); }, [cargar]));
 
   async function descargar(id: string): Promise<boolean> {
-    if (!host) return false;
+    if (!base) return false;
     setBajando(prev => new Set(prev).add(id));
     try {
-      const raw = await pedirJson(`http://${host}:${PUERTO}/api/mobile/competition-trainings/${encodeURIComponent(id)}`);
+      const raw = await pedirJson(`${base}/api/mobile/competition-trainings/${encodeURIComponent(id)}`);
       const entreno = entrenoDesdeServidor(raw, new Date());
       if (!entreno) throw new Error('formato');
       await saveEntrenoCompeticion(entreno);

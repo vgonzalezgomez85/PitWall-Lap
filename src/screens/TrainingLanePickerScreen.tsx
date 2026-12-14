@@ -9,6 +9,7 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { PitWallSource } from '../data/PitWallSource';
+import { pedirConEspera, textoDeError } from '../data/pedirConEspera';
 import { useDataSource } from '../data/sourceContext';
 import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
@@ -61,10 +62,10 @@ export default function TrainingLanePickerScreen({ route, navigation }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`http://${host}:${port}/api/mobile/training`)
+    pedirConEspera(`http://${host}:${port}/api/mobile/training`)
       .then(r => r.json())
       .then((data: TrainingStatus) => { if (!cancelled) setStatus(data); })
-      .catch(err => { if (!cancelled) setError(err?.message ?? String(err)); });
+      .catch(err => { if (!cancelled) setError(textoDeError(err, () => t.comun.servidorNoResponde(host))); });
     return () => { cancelled = true; };
   }, [host, port]);
 
@@ -78,7 +79,7 @@ export default function TrainingLanePickerScreen({ route, navigation }: Props) {
       navigation.replace('MyTurn');
     } catch (err) {
       setConnecting(false);
-      setError((err as Error)?.message ?? String(err));
+      setError(textoDeError(err, () => t.comun.servidorNoResponde(host)));
     }
   }
 

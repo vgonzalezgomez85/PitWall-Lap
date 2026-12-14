@@ -15,6 +15,7 @@ const ca: Textos = {
     error: 'Error',
     cargando: 'Carregant…',
     conectando: 'Connectant…',
+    servidorNoResponde: (host: string) => `El servidor (${host}) no respon. Comprova que el PC de la pista està engegat i que estàs a la seva WiFi.`,
     vueltas: (n: number) => plural(n, 'volta', 'voltes'),
     carril: (n: number | string) => `Carril ${n}`,
     carrilMin: (n: number | string) => `carril ${n}`,

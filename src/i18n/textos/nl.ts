@@ -15,6 +15,7 @@ const nl: Textos = {
     error: 'Fout',
     cargando: 'Laden…',
     conectando: 'Verbinden…',
+    servidorNoResponde: (host: string) => `De server (${host}) reageert niet. Controleer of de pc van de baan aan staat en of je op zijn wifi zit.`,
     vueltas: (n: number) => plural(n, 'ronde', 'ronden'),
     carril: (n: number | string) => `Baan ${n}`,
     carrilMin: (n: number | string) => `baan ${n}`,

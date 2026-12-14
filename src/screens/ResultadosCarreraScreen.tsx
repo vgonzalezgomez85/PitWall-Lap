@@ -22,7 +22,7 @@ import { colors } from '../ui/theme';
 type Props = NativeStackScreenProps<RootStackParamList, 'ResultadosCarrera'>;
 
 export default function ResultadosCarreraScreen({ route }: Props) {
-  const { raceId } = route.params;
+  const { clave } = route.params;
   /** undefined = cargando; null = no está en el móvil. */
   const [pagina, setPagina] = useState<{ uri: string; nombre: string } | null | undefined>(undefined);
   const { t } = useIdioma();
@@ -35,12 +35,12 @@ export default function ResultadosCarreraScreen({ route }: Props) {
 
   useEffect(() => {
     let vivo = true;
-    void getSnapshot(raceId).then(snap => {
+    void getSnapshot(clave).then(snap => {
       if (!vivo) return;
       setPagina(snap?.resultadosLocalPath ? { uri: snap.resultadosLocalPath, nombre: snap.name } : null);
     });
     return () => { vivo = false; };
-  }, [raceId]);
+  }, [clave]);
 
   return (
     <View style={[styles.root, lados]}>

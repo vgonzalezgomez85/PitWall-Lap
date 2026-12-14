@@ -17,12 +17,13 @@ export type RootStackParamList = {
   Select: { tandaNum?: number } | undefined;
   MyTurn: undefined;
   Strategy: undefined;
-  /** Con `raceId`: el seguimiento guardado en el histórico, sin conexión. */
-  Tracking: { raceId: number | string } | undefined;
+  /** Con `clave`: el seguimiento guardado en el histórico, sin conexión. */
+  Tracking: { clave: string } | undefined;
   History: undefined;
-  HistoryDetail: { raceId: number | string };
+  /** `clave`: guardada en el móvil. Si no, `raceId`: del último PitWall. */
+  HistoryDetail: { clave: string } | { raceId: number | string };
   /** La página de resultados guardada de una carrera, sin conexión. */
-  ResultadosCarrera: { raceId: number | string };
+  ResultadosCarrera: { clave: string };
   Changelog: undefined;
   Idioma: undefined;
   Ajustes: undefined;

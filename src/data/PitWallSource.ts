@@ -34,6 +34,7 @@ import { marcarCancelada, marcarPausa, marcarTerminada } from './cicloManga';
 import { buildLocalTracking, LaneTracker, MAX_TRACKED } from './laneTracking';
 import { loadRaceRivals, loadRaceTracker, saveRaceRivals, saveRaceTracker } from './trackingStore';
 import { vigilarRed } from './vigiaRed';
+import { pedirConEspera } from './pedirConEspera';
 
 // 30s antes de fin de manga: aviso "último minuto". 60s antes: ya pasó.
 // Disparamos exactamente una vez por manga.
@@ -251,7 +252,7 @@ export class PitWallSource implements DataSource {
     const path = this.raceId != null
       ? `/api/mobile/races/${this.raceId}`
       : `/api/mobile/races/current`;
-    const res = await fetch(`${baseUrl}${path}`);
+    const res = await pedirConEspera(`${baseUrl}${path}`);
     if (!res.ok) throw new Error(`slottime-bootstrap-${res.status}`);
     const data: RaceCurrentResponse = await res.json();
 
@@ -299,7 +300,7 @@ export class PitWallSource implements DataSource {
   // ── Conexión modo entrenamiento ────────────────────────────────────────
 
   private async connectTraining(baseUrl: string): Promise<RaceInfo> {
-    const res = await fetch(`${baseUrl}/api/mobile/training`);
+    const res = await pedirConEspera(`${baseUrl}/api/mobile/training`);
     if (!res.ok) throw new Error(`slottime-training-${res.status}`);
     const data: {
       active: boolean;
@@ -437,8 +438,8 @@ export class PitWallSource implements DataSource {
 
     // Cargar carrera (para nombre / formato) + estado actual de la pole.
     const [raceRes, poleRes] = await Promise.all([
-      fetch(`${baseUrl}/api/mobile/races/${this.raceId}`),
-      fetch(`${baseUrl}/api/mobile/races/${this.raceId}/pole`),
+      pedirConEspera(`${baseUrl}/api/mobile/races/${this.raceId}`),
+      pedirConEspera(`${baseUrl}/api/mobile/races/${this.raceId}/pole`),
     ]);
     if (!raceRes.ok) throw new Error(`slottime-pole-race-${raceRes.status}`);
     if (!poleRes.ok) throw new Error(`slottime-pole-${poleRes.status}`);
@@ -490,7 +491,7 @@ export class PitWallSource implements DataSource {
   private async refreshPole(): Promise<void> {
     if (!this.poleBaseUrl || this.raceId == null) return;
     try {
-      const res = await fetch(`${this.poleBaseUrl}/api/mobile/races/${this.raceId}/pole`);
+      const res = await pedirConEspera(`${this.poleBaseUrl}/api/mobile/races/${this.raceId}/pole`);
       if (!res.ok) return;
       const snap: PoleSnapshot = await res.json();
       this.applyPoleSnapshot(snap);
@@ -1064,7 +1065,7 @@ export class PitWallSource implements DataSource {
       const path = this.raceId != null
         ? `/api/mobile/races/${this.raceId}`
         : `/api/mobile/races/current`;
-      const res = await fetch(`${baseUrl}${path}`);
+      const res = await pedirConEspera(`${baseUrl}${path}`);
       if (!res.ok) return false;
       const data: RaceCurrentResponse = await res.json();
       this.currentMangaNum = data.activeManga?.number ?? null;

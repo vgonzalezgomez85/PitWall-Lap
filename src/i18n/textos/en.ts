@@ -15,6 +15,7 @@ const en: Textos = {
     error: 'Error',
     cargando: 'Loading…',
     conectando: 'Connecting…',
+    servidorNoResponde: (host: string) => `The server (${host}) is not responding. Check that the track PC is on and that you are on its WiFi.`,
     vueltas: (n: number) => plural(n, 'lap', 'laps'),
     carril: (n: number | string) => `Lane ${n}`,
     carrilMin: (n: number | string) => `lane ${n}`,

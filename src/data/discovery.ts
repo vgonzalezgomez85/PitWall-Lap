@@ -21,6 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { DataSource, RaceInfo } from './types';
 import { InfolapSource } from './InfolapSource';
 import { reintentar } from './reintentar';
+import { pedirConEspera } from './pedirConEspera';
 import { PitWallSource, type PitWallServerLocation } from './PitWallSource';
 
 // iOS NSNetService.resolveWithTimeout en react-native-zeroconf es 5s.
@@ -138,20 +139,33 @@ const SCAN_PROBE_TIMEOUT_MS = 900;   // por IP; antes 1500 → el barrido se rin
 // suele estar filtrado y el server puede estar en otra subred, pero el unicast
 // directo a una IP conocida sí funciona — así que la probamos primero.
 const LAST_HOST_KEY = '@pitwall/slottime/last-host';
+// Su puerto, aparte: la IP ya se guardaba sola desde antes. Sin él (instalaciones
+// anteriores, o el servidor en el puerto de siempre), el 3000.
+const LAST_PORT_KEY = '@pitwall/slottime/last-port';
 
-/** IP del último servidor PitWall al que conectamos (o null). La usan el
- *  histórico y otras pantallas para hablar con el servidor sin re-descubrir. */
-export async function getCachedHost(): Promise<string | null> {
-  try { return await AsyncStorage.getItem(LAST_HOST_KEY); } catch { return null; }
+/** Último servidor PitWall al que conectamos (o null). Lo usan el histórico y
+ *  otras pantallas para hablar con el servidor sin re-descubrir. */
+export async function getCachedServer(): Promise<PitWallServerLocation | null> {
+  try {
+    const [host, puerto] = await Promise.all([
+      AsyncStorage.getItem(LAST_HOST_KEY),
+      AsyncStorage.getItem(LAST_PORT_KEY),
+    ]);
+    if (!host) return null;
+    const port = Number(puerto);
+    return { host, port: Number.isInteger(port) && port > 0 ? port : SCAN_PORT_DEFAULT };
+  } catch {
+    return null;
+  }
 }
 
 async function probeCachedHost(): Promise<PitWallServerLocation | null> {
   try {
-    const host = await AsyncStorage.getItem(LAST_HOST_KEY);
-    if (!host) return null;
-    if (await probeHttpHost(host, SCAN_PORT_DEFAULT)) {
-      console.log('[Discovery] cached host respondió', host);
-      return { host, port: SCAN_PORT_DEFAULT };
+    const server = await getCachedServer();
+    if (!server) return null;
+    if (await probeHttpHost(server.host, server.port)) {
+      console.log('[Discovery] cached host respondió', server.host, server.port);
+      return server;
     }
   } catch { /* ignore */ }
   return null;
@@ -263,7 +277,7 @@ export async function discover(opts: DiscoveryOptions): Promise<DiscoveryResult 
     // carreras desde RacePickerScreen.
     try {
       const url = `http://${server.host}:${server.port}/api/mobile/races/active`;
-      const res = await fetch(url);
+      const res = await pedirConEspera(url);
       if (!res.ok) {
         console.log('[Discovery] PitWall smoke-test failed:', res.status);
         return null;
@@ -273,7 +287,10 @@ export async function discover(opts: DiscoveryOptions): Promise<DiscoveryResult 
       return null;
     }
     // Recordar esta IP para la próxima vez (reconexión directa, sin barrido).
-    void AsyncStorage.setItem(LAST_HOST_KEY, server.host).catch(() => {});
+    void AsyncStorage.multiSet([
+      [LAST_HOST_KEY, server.host],
+      [LAST_PORT_KEY, String(server.port)],
+    ]).catch(() => {});
     return { kind: 'pitwall', server };
   }
 

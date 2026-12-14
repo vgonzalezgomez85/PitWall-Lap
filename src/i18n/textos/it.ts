@@ -15,6 +15,7 @@ const it: Textos = {
     error: 'Errore',
     cargando: 'Caricamento…',
     conectando: 'Connessione…',
+    servidorNoResponde: (host: string) => `Il server (${host}) non risponde. Controlla che il PC della pista sia acceso e di essere sulla sua WiFi.`,
     vueltas: (n: number) => plural(n, 'giro', 'giri'),
     carril: (n: number | string) => `Corsia ${n}`,
     carrilMin: (n: number | string) => `corsia ${n}`,

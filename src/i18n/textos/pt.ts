@@ -15,6 +15,7 @@ const pt: Textos = {
     error: 'Erro',
     cargando: 'A carregar…',
     conectando: 'A ligar…',
+    servidorNoResponde: (host: string) => `O servidor (${host}) não responde. Verifica se o PC da pista está ligado e se estás na rede WiFi dele.`,
     vueltas: (n: number) => plural(n, 'volta', 'voltas'),
     carril: (n: number | string) => `Pista ${n}`,
     carrilMin: (n: number | string) => `pista ${n}`,

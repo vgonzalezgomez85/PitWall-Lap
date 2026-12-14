@@ -17,6 +17,7 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { PitWallSource } from '../data/PitWallSource';
+import { textoDeError } from '../data/pedirConEspera';
 import { useDataSource } from '../data/sourceContext';
 import { useVoice } from '../voice/useVoice';
 import { useIdioma } from '../i18n/IdiomaContext';
@@ -69,7 +70,7 @@ export default function PoleScreen({ route, navigation }: Props) {
         if (cancelled) { src.disconnect(); return; }
         setSource(src, info);
       } catch (e) {
-        if (!cancelled) setError((e as Error)?.message ?? String(e));
+        if (!cancelled) setError(textoDeError(e, () => t.comun.servidorNoResponde(host)));
       } finally {
         if (!cancelled) setConnecting(false);
       }

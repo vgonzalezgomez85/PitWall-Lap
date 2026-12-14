@@ -46,7 +46,7 @@ function fmt(ms: number | null): string {
 type Status = 'loading' | 'ok' | 'unavailable' | 'error';
 
 export default function TrackingScreen({ route }: Props) {
-  const archivo = route.params?.raceId ?? null;
+  const archivo = route.params?.clave ?? null;
   const { source, raceInfo, state } = useDataSource();
   const [data, setData] = useState<TrackingData | null>(null);
   const [status, setStatus] = useState<Status>('loading');

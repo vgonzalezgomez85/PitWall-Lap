@@ -11,7 +11,8 @@ import * as Sharing from 'expo-sharing';
 import { getSnapshot, saveSnapshot } from '../data/historyStore';
 import { asegurarArchivo } from '../data/descargasCarrera';
 import { hostDe } from '../data/alcanceServidor';
-import { getCachedHost } from '../data/discovery';
+import { getCachedServer } from '../data/discovery';
+import { pedirConEspera } from '../data/pedirConEspera';
 import { rutaMovil, type ArchivoCarrera } from '../data/rutasArchivos';
 import type { RaceStatsSnapshot } from '../data/types';
 import { useIdioma } from '../i18n/IdiomaContext';
@@ -40,7 +41,10 @@ function formatDate(iso: string | null | undefined, locale: string): string {
 }
 
 export default function HistoryDetailScreen({ route, navigation }: Props) {
-  const { raceId } = route.params;
+  const params = route.params;
+  // Guardada en el móvil (por su clave) o solo en el último PitWall (por su número).
+  const clave = 'clave' in params ? params.clave : null;
+  const raceId = 'raceId' in params ? params.raceId : null;
   const [snap, setSnap] = useState<RaceStatsSnapshot | null | undefined>(undefined);
   /** Archivo que se está bajando (o abriendo), y si se busca servidor en la red. */
   const [ocupado, setOcupado] = useState<ArchivoCarrera | null>(null);
@@ -50,13 +54,17 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const local = await getSnapshot(raceId);
-      if (local) { if (!cancelled) setSnap(local); return; }
+      if (clave != null) {
+        const local = await getSnapshot(clave);
+        if (!cancelled) setSnap(local);
+        return;
+      }
       // No está en local → rescatarlo del servidor (si es accesible) y cachearlo.
-      const host = await getCachedHost();
-      if (!host) { if (!cancelled) setSnap(null); return; }
+      const servidor = await getCachedServer();
+      if (!servidor || raceId == null) { if (!cancelled) setSnap(null); return; }
+      const base = `http://${servidor.host}:${servidor.port}`;
       try {
-        const res = await fetch(`http://${host}:3000/api/mobile/races/${raceId}/results`);
+        const res = await pedirConEspera(`${base}/api/mobile/races/${raceId}/results`);
         if (!res.ok) { if (!cancelled) setSnap(null); return; }
         const data: {
           race: { id: number; name: string; format: 'team' | 'individual'; startedAt: string; finishedAt: string };
@@ -69,17 +77,18 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
           startedAt: data.race.startedAt,
           finishedAt: data.race.finishedAt,
           excelPath: rutaMovil('excel', data.race.id),
-          serverBaseUrl: `http://${host}:3000`,
+          serverBaseUrl: base,
           standings: data.standings,
         };
-        await saveSnapshot(snapshot);
-        if (!cancelled) setSnap(snapshot);
+        // Se guarda con su clave: la que tenga, si esta carrera ya estaba.
+        const guardado = await saveSnapshot(snapshot);
+        if (!cancelled) setSnap(guardado);
       } catch {
         if (!cancelled) setSnap(null);
       }
     })();
     return () => { cancelled = true; };
-  }, [raceId]);
+  }, [clave, raceId]);
 
   /** Baja el archivo (si no está ya en el móvil) y avisa si no se pudo. */
   async function conseguir(archivo: ArchivoCarrera): Promise<string | null> {
@@ -98,7 +107,7 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
       return null;
     }
     // Se relee: la descarga guardó la ruta local y, si salió de otro servidor, cuál.
-    const actualizado = await getSnapshot(snap.raceId);
+    const actualizado = snap.claveHistorial ? await getSnapshot(snap.claveHistorial) : null;
     if (actualizado) setSnap(actualizado);
     return r.uri;
   }
@@ -107,7 +116,9 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
     if (!snap) return;
     setOcupado('resultados');
     try {
-      if (await conseguir('resultados')) navigation.push('ResultadosCarrera', { raceId: snap.raceId });
+      if (await conseguir('resultados') && snap.claveHistorial) {
+        navigation.push('ResultadosCarrera', { clave: snap.claveHistorial });
+      }
     } catch (e) {
       Alert.alert(t.comun.error, (e as Error)?.message ?? String(e));
     } finally {
@@ -157,6 +168,7 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
     );
   }
 
+  const claveGuardada = snap.claveHistorial;
   return (
     <View style={styles.root}>
       <BackButton />
@@ -192,10 +204,10 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
         </TouchableOpacity>
       )}
 
-      {snap.seguimiento && (
+      {snap.seguimiento && claveGuardada != null && (
         <TouchableOpacity
           style={styles.seguimientoBtn}
-          onPress={() => navigation.push('Tracking', { raceId: snap.raceId })}
+          onPress={() => navigation.push('Tracking', { clave: claveGuardada })}
         >
           <Text style={styles.seguimientoBtnText}>{t.historial.verSeguimiento}</Text>
         </TouchableOpacity>
