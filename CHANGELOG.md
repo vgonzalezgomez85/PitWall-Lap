@@ -18,6 +18,11 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.4.1] — 2026-12-14
+
+### Mejorado
+- **Resultados en horizontal.** En **Ver resultados** se puede girar el móvil: la página se pone en horizontal y caben mejor las tablas y los gráficos. El resto de la app sigue en vertical, y al salir de los resultados vuelve a vertical.
+
 ## [2.4.0] — 2026-12-14
 
 ### Añadido

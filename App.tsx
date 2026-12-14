@@ -10,6 +10,7 @@ import { TireStrategyProvider } from './src/strategy/useTireStrategy';
 import { useAutoSaveHistory } from './src/data/useAutoSaveHistory';
 import { migrateLegacyStorage } from './src/data/migrateStorage';
 import { prewarmLocalNetworkPermission } from './src/data/discovery';
+import { fijarVertical } from './src/ui/orientacion';
 import { activarRedLocal } from './modules/infolapws';
 import HomeScreen        from './src/screens/HomeScreen';
 import CalendarioScreen from './src/screens/CalendarioScreen';
@@ -119,6 +120,9 @@ export default function App() {
   useEffect(() => {
     prewarmLocalNetworkPermission();
   }, []);
+
+  // Vertical salvo en las pantallas que dejan girar (ver `ui/orientacion.ts`).
+  useEffect(() => { fijarVertical(); }, []);
 
   useEffect(() => {
     // Sesión de audio que permite locución por TTS:

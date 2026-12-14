@@ -2,9 +2,12 @@
 // de PitWall Manager («Exportar para GitHub»: clasificación, gráficos y datos
 // dentro), descargada al móvil. Se ve sin conexión, dentro de la app.
 // La descarga la hace el detalle del histórico antes de abrir esta pantalla.
+// Es la única pantalla que deja girar el móvil: en horizontal caben mejor las
+// tablas anchas.
 
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { WebView } from 'react-native-webview';
 import { Paths } from 'expo-file-system';
@@ -12,6 +15,7 @@ import { Paths } from 'expo-file-system';
 import { getSnapshot } from '../data/historyStore';
 import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
+import { useGiroLibre } from '../ui/orientacion';
 import type { RootStackParamList } from '../navigation';
 import { colors } from '../ui/theme';
 
@@ -22,6 +26,12 @@ export default function ResultadosCarreraScreen({ route }: Props) {
   /** undefined = cargando; null = no está en el móvil. */
   const [pagina, setPagina] = useState<{ uri: string; nombre: string } | null | undefined>(undefined);
   const { t } = useIdioma();
+  useGiroLibre();
+  const { width, height } = useWindowDimensions();
+  const horizontal = width > height;
+  // En horizontal, la muesca va a un lado: que no tape la página ni el botón.
+  const insets = useSafeAreaInsets();
+  const lados = { paddingLeft: insets.left, paddingRight: insets.right };
 
   useEffect(() => {
     let vivo = true;
@@ -33,10 +43,13 @@ export default function ResultadosCarreraScreen({ route }: Props) {
   }, [raceId]);
 
   return (
-    <View style={styles.root}>
-      <View style={styles.cabecera}>
+    <View style={[styles.root, lados]}>
+      {/* En horizontal, cabecera en una sola línea: el alto es lo que falta. */}
+      <View style={[styles.cabecera, horizontal && styles.cabeceraHorizontal]}>
         <BackButton />
-        {pagina && <Text style={styles.titulo} numberOfLines={1}>{pagina.nombre}</Text>}
+        {pagina && (
+          <Text style={[styles.titulo, horizontal && styles.tituloHorizontal]} numberOfLines={1}>{pagina.nombre}</Text>
+        )}
       </View>
       {pagina === undefined ? (
         <View style={styles.centro}><ActivityIndicator color={colors.accent} /></View>
@@ -69,7 +82,9 @@ export default function ResultadosCarreraScreen({ route }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0a0d13' },
   cabecera: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 8 },
+  cabeceraHorizontal: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 0, paddingBottom: 0 },
   titulo: { color: colors.text, fontSize: 18, fontWeight: '700' },
+  tituloHorizontal: { flex: 1, fontSize: 16 },
   web: { flex: 1, backgroundColor: '#0a0d13' },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   cargando: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0a0d13' },
