@@ -287,6 +287,8 @@ const eu: Textos = {
     enServidor: '☁ zerbitzarian',
     excelNoDisp: 'Excela ez dago erabilgarri',
     excelNoDispTexto: 'Konektatu PitWall-era deskargatzeko.',
+    excelInalcanzable: (h: string) => `Ezin da iritsi lasterketa hau egin zen zerbitzarira (${h}). Excela zerbitzari horretara konektatuta bakarrik deskarga daiteke.`,
+    excelRechazado: 'Lasterketa honen zerbitzariak ez du uzten Excela mugikorretik deskargatzen: PitWall Manager 1.76.0 edo berriagoa behar da.',
     compartirNoDisp: 'Partekatzea ez dago erabilgarri',
     compartirNoDispTexto: 'Zure gailuak ez du fitxategiak partekatzea onartzen.',
     noCargada: 'Ezin izan da lasterketa hau kargatu. Konektatu PitWall-era zerbitzaritik berreskuratzeko.',

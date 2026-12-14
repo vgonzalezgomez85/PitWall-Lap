@@ -18,6 +18,11 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.3.1] — 2026-12-14
+
+### Corregido
+- **«Abriendo…» durante minutos al abrir el Excel de una carrera guardada en otro servidor.** Si la carrera se corrió con el PitWall de la pista y desde aquí no se llega a él, la app se quedaba esperando a la descarga (hasta un par de minutos) y acababa diciendo «Conéctate a PitWall» aunque estuvieras conectado a otro. Ahora comprueba primero, en 5 s como máximo, si ese servidor responde, y lo dice claro: «No se llega al servidor donde se corrió esta carrera (IP)». Si responde pero no da el Excel, avisa de que hace falta PitWall Manager 1.76.0 o posterior.
+
 ## [2.3.0] — 2026-12-14
 
 ### Añadido

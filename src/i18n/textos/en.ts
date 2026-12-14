@@ -285,6 +285,8 @@ const en: Textos = {
     enServidor: '☁ on server',
     excelNoDisp: 'Excel not available',
     excelNoDispTexto: 'Connect to PitWall to download it.',
+    excelInalcanzable: (h: string) => `Can't reach the server this race was run on (${h}). The Excel can only be downloaded while connected to that server.`,
+    excelRechazado: 'This race\'s server doesn\'t allow downloading the Excel from the phone: PitWall Manager 1.76.0 or later is needed.',
     compartirNoDisp: 'Sharing not available',
     compartirNoDispTexto: 'Your device does not support sharing files.',
     noCargada: 'Could not load this race. Connect to PitWall to fetch it from the server.',

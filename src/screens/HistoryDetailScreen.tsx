@@ -10,6 +10,7 @@ import * as Sharing from 'expo-sharing';
 
 import { getSnapshot, saveSnapshot } from '../data/historyStore';
 import { ensureExcelLocal } from '../data/excelCache';
+import { hostDe } from '../data/alcanceServidor';
 import { getCachedHost } from '../data/discovery';
 import { rutaExcelMovil } from '../data/rutasExcel';
 import type { RaceStatsSnapshot } from '../data/types';
@@ -82,11 +83,18 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
     if (!snap) return;
     setDownloading(true);
     try {
-      const local = await ensureExcelLocal(snap);
-      if (!local) {
-        Alert.alert(t.historial.excelNoDisp, t.historial.excelNoDispTexto);
+      const excel = await ensureExcelLocal(snap);
+      if (!excel.ok) {
+        Alert.alert(
+          t.historial.excelNoDisp,
+          excel.motivo === 'inalcanzable' && snap.serverBaseUrl
+            ? t.historial.excelInalcanzable(hostDe(snap.serverBaseUrl))
+            : excel.motivo === 'rechazado' ? t.historial.excelRechazado
+            : t.historial.excelNoDispTexto,
+        );
         return;
       }
+      const local = excel.uri;
       setSnap(s => (s ? { ...s, excelLocalPath: local } : s));
       const can = await Sharing.isAvailableAsync();
       if (!can) {

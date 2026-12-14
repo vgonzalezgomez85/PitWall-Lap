@@ -285,6 +285,8 @@ const it: Textos = {
     enServidor: '☁ sul server',
     excelNoDisp: 'Excel non disponibile',
     excelNoDispTexto: 'Connettiti a PitWall per scaricarlo.',
+    excelInalcanzable: (h: string) => `Non si raggiunge il server su cui si è corsa questa gara (${h}). L'Excel si può scaricare solo collegati a quel server.`,
+    excelRechazado: 'Il server di questa gara non permette di scaricare l\'Excel dal telefono: serve PitWall Manager 1.76.0 o successivo.',
     compartirNoDisp: 'Condivisione non disponibile',
     compartirNoDispTexto: 'Il tuo dispositivo non supporta la condivisione di file.',
     noCargada: 'Impossibile caricare questa gara. Connettiti a PitWall per recuperarla dal server.',

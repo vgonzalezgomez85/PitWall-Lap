@@ -284,6 +284,8 @@ const es = {
     enServidor: '☁ en servidor',
     excelNoDisp: 'Excel no disponible',
     excelNoDispTexto: 'Conéctate a PitWall para descargarlo.',
+    excelInalcanzable: (h: string) => `No se llega al servidor donde se corrió esta carrera (${h}). El Excel solo se puede descargar conectado a ese servidor.`,
+    excelRechazado: 'El servidor de esta carrera no deja descargar el Excel desde el móvil: hace falta PitWall Manager 1.76.0 o posterior.',
     compartirNoDisp: 'Compartir no disponible',
     compartirNoDispTexto: 'Tu dispositivo no soporta compartir archivos.',
     noCargada: 'No se pudo cargar esta carrera. Conéctate a PitWall para rescatarla del servidor.',

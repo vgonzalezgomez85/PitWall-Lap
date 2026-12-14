@@ -285,6 +285,8 @@ const nl: Textos = {
     enServidor: '☁ op server',
     excelNoDisp: 'Excel niet beschikbaar',
     excelNoDispTexto: 'Verbind met PitWall om het te downloaden.',
+    excelInalcanzable: (h: string) => `De server waarop deze race is gereden is niet bereikbaar (${h}). Het Excel-bestand kan alleen worden gedownload als je met die server verbonden bent.`,
+    excelRechazado: 'De server van deze race staat niet toe dat het Excel-bestand vanaf de telefoon wordt gedownload: PitWall Manager 1.76.0 of nieuwer is nodig.',
     compartirNoDisp: 'Delen niet beschikbaar',
     compartirNoDispTexto: 'Je apparaat ondersteunt het delen van bestanden niet.',
     noCargada: 'Deze race kon niet worden geladen. Verbind met PitWall om hem van de server op te halen.',

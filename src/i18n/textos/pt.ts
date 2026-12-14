@@ -285,6 +285,8 @@ const pt: Textos = {
     enServidor: '☁ no servidor',
     excelNoDisp: 'Excel não disponível',
     excelNoDispTexto: 'Liga-te ao PitWall para o descarregar.',
+    excelInalcanzable: (h: string) => `Não se chega ao servidor onde esta corrida foi disputada (${h}). O Excel só pode ser descarregado ligado a esse servidor.`,
+    excelRechazado: 'O servidor desta corrida não deixa descarregar o Excel a partir do telemóvel: é preciso o PitWall Manager 1.76.0 ou posterior.',
     compartirNoDisp: 'Partilha não disponível',
     compartirNoDispTexto: 'O teu dispositivo não permite partilhar ficheiros.',
     noCargada: 'Não foi possível carregar esta corrida. Liga-te ao PitWall para a recuperar do servidor.',
