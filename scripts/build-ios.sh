@@ -63,7 +63,11 @@ echo "==> Changelog embebido"
 node "$ROOT/scripts/sync-changelog.js"
 
 echo "==> Prebuild (app.json → ios/: versión $VERSION y plugins)"
-(cd "$ROOT" && CI=1 npx expo prebuild --platform ios --no-install)
+# --clean: ios/ se genera desde cero. @bacons/apple-targets falla al
+# ACTUALIZAR la extensión de widget si ya existe («Cannot read properties of
+# undefined (reading 'removeFromProject')»); creándola de nuevo va bien.
+# ios/ es generado: no hay nada a mano que perder.
+(cd "$ROOT" && CI=1 npx expo prebuild --platform ios --no-install --clean)
 
 # El Info.plist que genera prebuild trae CFBundleVersion fijo a «1» (no usa
 # $(CURRENT_PROJECT_VERSION)), así que pasarlo a xcodebuild no basta: el primer

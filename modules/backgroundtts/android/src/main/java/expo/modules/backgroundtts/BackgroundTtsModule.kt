@@ -8,6 +8,8 @@
 //   • modoVoz(true): modo comunicación (MODE_IN_COMMUNICATION). Es el que
 //     activa el cancelador de eco y la supresión de ruido del hardware, y por
 //     defecto saca la voz por el auricular del móvil, no por el altavoz.
+//   • pantallaBloqueada(titulo, texto, finMs): tiempos en la notificación fija
+//     (titulo vacío: vuelve al texto de siempre).
 //   • altavoz(activo): forzar o quitar el altavoz (solo roles sin micro
 //     abierto: el altavoz con el micro abierto es lo que provoca acoples).
 //   • rutaSalida(): "cascos", "auricular" o "altavoz"; evento onRuta al
@@ -80,6 +82,13 @@ class BackgroundTtsModule : Module() {
       if (motivoPista == activo) return@Function
       motivoPista = activo
       actualizarServicio()
+    }
+
+    Function("pantallaBloqueada") { titulo: String, texto: String, finMs: Double ->
+      val ctx = appContext.reactContext ?: return@Function
+      val nuevos = if (titulo.isEmpty()) null
+        else ServicioPrimerPlano.Tiempos(titulo, texto, finMs.toLong())
+      ServicioPrimerPlano.fijarTiempos(ctx, nuevos)
     }
 
     Function("altavoz") { activo: Boolean ->

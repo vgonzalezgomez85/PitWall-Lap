@@ -629,6 +629,8 @@ const ca: Textos = {
     lap: 'Opcions de Lap',
     estrategia: 'Estratègia de pneumàtics',
     estrategiaSub: 'Pla de canvis de goma i avisos a la pantalla de Lap. Apagada, no es calcula ni es mostra.',
+    bloqueo: 'Temps a la pantalla bloquejada',
+    bloqueoSub: 'Última volta, posició i temps que queda a la pantalla bloquejada (i a la Dynamic Island de l\'iPhone) mentre estàs connectat.',
     voz: 'Veu',
     vozSub: 'Interruptor general dels avisos de veu.',
     vozNota: "Amb això comença cada sessió. Durant la sessió pots canviar els avisos des de Lap. Els avisos periòdics es repeteixen cada N minuts: toca per canviar l'interval.",
@@ -639,6 +641,23 @@ const ca: Textos = {
     radioClaveMal: 'Contrasenya incorrecta.',
     radioVisible: 'Mostrar la Ràdio al menú',
     radioVisibleSub: 'Apaga-ho per tornar-la a amagar (caldrà la contrasenya un altre cop).',
+  },
+
+  // Pantalla bloqueada: Live Activity / Dynamic Island (iOS) y notificación fija (Android).
+  bloqueo: {
+    manga: (n: number) => `Mànega ${n}`,
+    enPausa: 'En pausa',
+    enPista: 'A pista',
+    descansas: 'Descanses aquesta mànega',
+    terminaste: 'Ja has corregut totes les teves mànegues',
+    terminada: 'Cursa acabada',
+    sinConexion: 'Sense connexió',
+    esperando: 'Esperant la sortida',
+    ultima: 'Última',
+    mejor: 'Millor',
+    quedan: 'Queden',
+    vueltas: (n: number) => (n === 1 ? '1 volta' : `${n} voltes`),
+    posicion: 'Pos.',
   },
 
   progreso: {

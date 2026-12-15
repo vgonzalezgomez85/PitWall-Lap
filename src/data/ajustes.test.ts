@@ -18,6 +18,12 @@ describe('normalizarAjustes', () => {
     expect(normalizarAjustes({ estrategiaNeumaticos: true }).estrategiaNeumaticos).toBe(true);
   });
 
+  it('pantalla bloqueada: encendida salvo que se apagara', () => {
+    expect(AJUSTES_POR_DEFECTO.pantallaBloqueada).toBe(true);
+    expect(normalizarAjustes({}).pantallaBloqueada).toBe(true);
+    expect(normalizarAjustes({ pantallaBloqueada: false }).pantallaBloqueada).toBe(false);
+  });
+
   it('descarta valores que no son booleanos', () => {
     expect(normalizarAjustes({ estrategiaNeumaticos: 'no' })).toEqual(AJUSTES_POR_DEFECTO);
     expect(normalizarAjustes('basura')).toEqual(AJUSTES_POR_DEFECTO);

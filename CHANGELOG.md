@@ -18,6 +18,14 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.10.0] — 2026-12-15
+
+### Añadido
+- **Tiempos en la pantalla bloqueada.** Mientras estás conectado a una carrera o entreno, sin desbloquear el móvil ves tu **posición** (P3 / 12), la **última vuelta**, la mejor, las vueltas y el **tiempo que queda de manga**, que cuenta hacia atrás solo:
+  - **iPhone (iOS 16.2 o posterior)**: en una **Live Activity** en la pantalla bloqueada y en la **Dynamic Island**. Aparece al conectar, con la app abierta. Si la quitas de la pantalla bloqueada, vuelve la próxima vez que abras la app conectado.
+  - **Android**: en la notificación fija que la app ya enseñaba al estar conectada.
+  Los tiempos son los mismos que en pantalla y en la voz (centésimas cortadas). Se apaga en **Ajustes → Tiempos en la pantalla bloqueada**. Lleva código nativo nuevo (en iOS, una extensión de widget): hace falta compilar la app de nuevo.
+
 ## [2.9.0] — 2026-12-14
 
 ### Añadido

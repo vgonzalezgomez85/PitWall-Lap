@@ -228,6 +228,15 @@ export default function AjustesScreen({ navigation }: Props) {
 
         <Card style={styles.tarjeta}>
           <FilaInterruptor
+            titulo={a.bloqueo}
+            texto={a.bloqueoSub}
+            valor={ajustes.pantallaBloqueada}
+            onChange={v => actualizar({ pantallaBloqueada: v })}
+          />
+        </Card>
+
+        <Card style={styles.tarjeta}>
+          <FilaInterruptor
             titulo={a.voz}
             texto={a.vozSub}
             valor={voz.settings.enabled}

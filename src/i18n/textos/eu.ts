@@ -631,6 +631,8 @@ const eu: Textos = {
     lap: 'Lap-en aukerak',
     estrategia: 'Pneumatiko estrategia',
     estrategiaSub: 'Gomaren aldaketa plana eta abisuak Lap pantailan. Itzalita, ez da kalkulatzen eta ez da erakusten.',
+    bloqueo: 'Denborak blokeo-pantailan',
+    bloqueoSub: 'Azken itzulia, postua eta geratzen den denbora blokeo-pantailan (eta iPhonearen Dynamic Islandean) konektatuta zauden bitartean.',
     voz: 'Ahotsa',
     vozSub: 'Ahots abisuen etengailu nagusia.',
     vozNota: 'Honekin hasten da saio bakoitza. Saioan zehar Lap-etik alda ditzakezu abisuak. Aldizkako abisuak N minuturo errepikatzen dira: ukitu tartea aldatzeko.',
@@ -641,6 +643,23 @@ const eu: Textos = {
     radioClaveMal: 'Pasahitz okerra.',
     radioVisible: 'Erakutsi Irratia menuan',
     radioVisibleSub: 'Itzali berriro ezkutatzeko (pasahitza beharko da berriro).',
+  },
+
+  // Pantalla bloqueada: Live Activity / Dynamic Island (iOS) y notificación fija (Android).
+  bloqueo: {
+    manga: (n: number) => `${n}. txanda`,
+    enPausa: 'Geldituta',
+    enPista: 'Pistan',
+    descansas: 'Txanda honetan atseden',
+    terminaste: 'Zure txanda guztiak egin dituzu',
+    terminada: 'Lasterketa amaituta',
+    sinConexion: 'Konexiorik gabe',
+    esperando: 'Irteeraren zain',
+    ultima: 'Azkena',
+    mejor: 'Onena',
+    quedan: 'Falta da',
+    vueltas: (n: number) => (n === 1 ? 'itzuli 1' : `${n} itzuli`),
+    posicion: 'Post.',
   },
 
   progreso: {

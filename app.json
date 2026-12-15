@@ -2,7 +2,7 @@
   "expo": {
     "name": "PitWall Lap",
     "slug": "pitwall-lap",
-    "version": "2.9.0",
+    "version": "2.10.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -24,7 +24,8 @@
         "UIBackgroundModes": [
           "audio"
         ],
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSSupportsLiveActivities": true
       },
       "bundleIdentifier": "es.pitwall.lap"
     },
@@ -72,7 +73,8 @@
         }
       ],
       "@react-native-community/datetimepicker",
-      "./plugins/withoutPush.js"
+      "./plugins/withoutPush.js",
+      "@bacons/apple-targets"
     ],
     "extra": {
       "eas": {

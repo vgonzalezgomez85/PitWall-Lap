@@ -11,6 +11,10 @@
 // Mientras corre retiene un WakeLock parcial (procesador despierto) y un
 // WifiLock (el WiFi no se duerme con la pantalla apagada). La notificación
 // fija es obligatoria. Lo arranca y para BackgroundTtsModule.
+//
+// Con la pista conectada, la notificación enseña además los tiempos (última
+// vuelta, posición y la cuenta atrás de la manga) para verlos con el móvil
+// bloqueado. Los manda JS con BackgroundTtsModule.pantallaBloqueada.
 
 package expo.modules.backgroundtts
 
@@ -38,7 +42,10 @@ class ServicioPrimerPlano : Service() {
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     val pista = intent?.getBooleanExtra(EXTRA_PISTA, false) ?: false
     val radio = intent?.getBooleanExtra(EXTRA_RADIO, false) ?: false
-    val notificacion = crearNotificacion(pista, radio)
+    motivoPista = pista
+    motivoRadio = radio
+    corriendo = true
+    val notificacion = crearNotificacion(this, pista, radio)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       // Tipo micrófono solo en Radio y con permiso (Android 14 lo exige al
       // arrancar; tras conceder el micro se vuelve a llamar y se amplía el tipo).
@@ -59,6 +66,7 @@ class ServicioPrimerPlano : Service() {
   }
 
   override fun onDestroy() {
+    corriendo = false
     liberarBloqueos()
     super.onDestroy()
   }
@@ -91,40 +99,71 @@ class ServicioPrimerPlano : Service() {
     wifiLock = null
   }
 
-  private fun crearNotificacion(pista: Boolean, radio: Boolean): Notification {
-    val gestor = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      gestor.createNotificationChannel(
-        NotificationChannel(CANAL, "Conexión en segundo plano", NotificationManager.IMPORTANCE_LOW).apply {
-          description = "Tiempos, voz y Radio con la pantalla apagada"
-          setShowBadge(false)
-        },
-      )
-    }
-    val abrir = packageManager.getLaunchIntentForPackage(packageName)?.let {
-      PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    }
-    val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      Notification.Builder(this, CANAL)
-    } else {
-      @Suppress("DEPRECATION")
-      Notification.Builder(this)
-    }
-    val (titulo, texto) = when {
-      pista && radio -> "PitWall Lap" to "Conectado a la pista y Radio activa"
-      radio -> "PitWall Radio" to "Radio activa: voz y tiempos con la pantalla apagada"
-      else -> "PitWall Lap" to "Conectado a la pista: tiempos y voz con la pantalla apagada"
-    }
-    return builder
-      .setContentTitle(titulo)
-      .setContentText(texto)
-      .setSmallIcon(applicationInfo.icon)
-      .setOngoing(true)
-      .apply { if (abrir != null) setContentIntent(abrir) }
-      .build()
-  }
+  /** Tiempos para la pantalla bloqueada. `finMs` > 0: hora a la que acaba la manga. */
+  data class Tiempos(val titulo: String, val texto: String, val finMs: Long)
 
   companion object {
+    @Volatile private var corriendo = false
+    @Volatile private var motivoPista = false
+    @Volatile private var motivoRadio = false
+    @Volatile private var tiempos: Tiempos? = null
+
+    /** Cambia los tiempos que enseña la notificación (null: el texto de siempre). */
+    fun fijarTiempos(ctx: Context, nuevos: Tiempos?) {
+      tiempos = nuevos
+      if (!corriendo) return
+      try {
+        val gestor = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        gestor.notify(ID_NOTIFICACION, crearNotificacion(ctx, motivoPista, motivoRadio))
+      } catch (_: Exception) {
+        // Sin permiso de notificaciones (Android 13+): no se ve, pero no pasa nada.
+      }
+    }
+
+    private fun crearNotificacion(ctx: Context, pista: Boolean, radio: Boolean): Notification {
+      val gestor = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        gestor.createNotificationChannel(
+          NotificationChannel(CANAL, "Conexión en segundo plano", NotificationManager.IMPORTANCE_LOW).apply {
+            description = "Tiempos, voz y Radio con la pantalla apagada"
+            setShowBadge(false)
+          },
+        )
+      }
+      val abrir = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.let {
+        PendingIntent.getActivity(ctx, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+      }
+      val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Notification.Builder(ctx, CANAL)
+      } else {
+        @Suppress("DEPRECATION")
+        Notification.Builder(ctx)
+      }
+      val t = if (pista) tiempos else null
+      val (titulo, texto) = when {
+        t != null -> t.titulo to t.texto
+        pista && radio -> "PitWall Lap" to "Conectado a la pista y Radio activa"
+        radio -> "PitWall Radio" to "Radio activa: voz y tiempos con la pantalla apagada"
+        else -> "PitWall Lap" to "Conectado a la pista: tiempos y voz con la pantalla apagada"
+      }
+      builder
+        .setContentTitle(titulo)
+        .setContentText(texto)
+        .setSmallIcon(ctx.applicationInfo.icon)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setVisibility(Notification.VISIBILITY_PUBLIC)
+        .apply { if (abrir != null) setContentIntent(abrir) }
+      if (t != null && t.finMs > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        // Cuenta atrás hasta el fin de la manga: la lleva el sistema, sin
+        // actualizar la notificación cada segundo.
+        builder.setWhen(t.finMs).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+      } else {
+        builder.setShowWhen(false).setUsesChronometer(false)
+      }
+      return builder.build()
+    }
+
     // Se mantiene el id del canal de Radio para no dejar un canal huérfano en
     // los móviles que ya lo tenían creado.
     private const val CANAL = "pitwall-radio"

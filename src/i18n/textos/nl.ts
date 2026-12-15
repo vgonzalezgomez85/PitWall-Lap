@@ -629,6 +629,8 @@ const nl: Textos = {
     lap: 'Lap-opties',
     estrategia: 'Bandenstrategie',
     estrategiaSub: 'Bandenwisselplan en meldingen in het Lap-scherm. Uitgeschakeld wordt het niet berekend of getoond.',
+    bloqueo: 'Tijden op het vergrendelscherm',
+    bloqueoSub: 'Laatste ronde, positie en resterende tijd op het vergrendelscherm (en in het Dynamic Island van de iPhone) zolang je verbonden bent.',
     voz: 'Stem',
     vozSub: 'Hoofdschakelaar van de stemmeldingen.',
     vozNota: 'Elke sessie begint hiermee. Tijdens de sessie kun je de meldingen vanuit Lap aanpassen. Periodieke meldingen herhalen zich elke N minuten: tik om het interval te wijzigen.',
@@ -639,6 +641,23 @@ const nl: Textos = {
     radioClaveMal: 'Onjuist wachtwoord.',
     radioVisible: 'Radio tonen in het menu',
     radioVisibleSub: 'Zet dit uit om hem weer te verbergen (dan is het wachtwoord opnieuw nodig).',
+  },
+
+  // Pantalla bloqueada: Live Activity / Dynamic Island (iOS) y notificación fija (Android).
+  bloqueo: {
+    manga: (n: number) => `Heat ${n}`,
+    enPausa: 'Gepauzeerd',
+    enPista: 'Op de baan',
+    descansas: 'Je rust deze heat',
+    terminaste: 'Je hebt al je heats gereden',
+    terminada: 'Race afgelopen',
+    sinConexion: 'Geen verbinding',
+    esperando: 'Wachten op de start',
+    ultima: 'Laatste',
+    mejor: 'Beste',
+    quedan: 'Nog',
+    vueltas: (n: number) => (n === 1 ? '1 ronde' : `${n} rondes`),
+    posicion: 'Pos.',
   },
 
   progreso: {

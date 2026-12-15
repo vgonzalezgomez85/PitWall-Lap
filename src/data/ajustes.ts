@@ -6,11 +6,15 @@ export interface Ajustes {
   estrategiaNeumaticos: boolean;
   /** Radio (en pruebas): visible solo tras desbloquearla con la contraseña. */
   radioDesbloqueada: boolean;
+  /** Última vuelta, posición y tiempo restante en la pantalla bloqueada (Live
+   *  Activity en iOS, notificación fija en Android) mientras hay conexión. */
+  pantallaBloqueada: boolean;
 }
 
 export const AJUSTES_POR_DEFECTO: Ajustes = {
   estrategiaNeumaticos: true,
   radioDesbloqueada: false,
+  pantallaBloqueada: true,
 };
 
 /** Lee lo guardado y rellena con los valores por defecto lo que falte o sea raro. */
@@ -21,5 +25,6 @@ export function normalizarAjustes(raw: unknown): Ajustes {
       ? o.estrategiaNeumaticos
       : AJUSTES_POR_DEFECTO.estrategiaNeumaticos,
     radioDesbloqueada: o.radioDesbloqueada === true,
+    pantallaBloqueada: o.pantallaBloqueada !== false,
   };
 }

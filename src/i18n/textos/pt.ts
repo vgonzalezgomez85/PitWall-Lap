@@ -629,6 +629,8 @@ const pt: Textos = {
     lap: 'Opções de Lap',
     estrategia: 'Estratégia de pneus',
     estrategiaSub: 'Plano de trocas de pneus e avisos no ecrã de Lap. Desligada, não é calculada nem mostrada.',
+    bloqueo: 'Tempos no ecrã bloqueado',
+    bloqueoSub: 'Última volta, posição e tempo que falta no ecrã bloqueado (e na Dynamic Island do iPhone) enquanto estás ligado.',
     voz: 'Voz',
     vozSub: 'Interruptor geral dos avisos de voz.',
     vozNota: 'Cada sessão começa com estes valores. Durante a sessão podes mudar os avisos a partir do Lap. Os avisos periódicos repetem-se a cada N minutos: toca para mudar o intervalo.',
@@ -639,6 +641,23 @@ const pt: Textos = {
     radioClaveMal: 'Palavra-passe incorreta.',
     radioVisible: 'Mostrar a Rádio no menu',
     radioVisibleSub: 'Desliga para a voltar a esconder (será precisa a palavra-passe outra vez).',
+  },
+
+  // Pantalla bloqueada: Live Activity / Dynamic Island (iOS) y notificación fija (Android).
+  bloqueo: {
+    manga: (n: number) => `Manga ${n}`,
+    enPausa: 'Em pausa',
+    enPista: 'Em pista',
+    descansas: 'Descansas nesta manga',
+    terminaste: 'Já correste todas as tuas mangas',
+    terminada: 'Corrida terminada',
+    sinConexion: 'Sem ligação',
+    esperando: 'À espera da partida',
+    ultima: 'Última',
+    mejor: 'Melhor',
+    quedan: 'Faltam',
+    vueltas: (n: number) => (n === 1 ? '1 volta' : `${n} voltas`),
+    posicion: 'Pos.',
   },
 
   progreso: {

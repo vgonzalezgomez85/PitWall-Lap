@@ -70,6 +70,11 @@ build sí.
   `infolapws`. `ios/` y `android/` son generados (gitignored); los cambios
   nativos van por aquí o por `plugins/` (config plugins de Expo), nunca
   editando las carpetas generadas.
+- `targets/` — extensiones de iOS que genera `@bacons/apple-targets` en cada
+  prebuild. `targets/widget` pinta la Live Activity de la pista (pantalla
+  bloqueada y Dynamic Island). Su `PitWallActividadAtributos` es copia del de
+  `modules/backgroundtts/ios/ActividadPista.swift`: tienen que ser idénticos
+  (lo vigila `src/data/actividadAtributos.test.ts`).
 
 ## Tests
 

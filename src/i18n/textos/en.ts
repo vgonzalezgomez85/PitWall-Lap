@@ -629,6 +629,8 @@ const en: Textos = {
     lap: 'Lap options',
     estrategia: 'Tire strategy',
     estrategiaSub: "Tire-change plan and alerts on the Lap screen. When off, it isn't calculated or shown.",
+    bloqueo: 'Times on the lock screen',
+    bloqueoSub: 'Last lap, position and time left on the lock screen (and in the iPhone\'s Dynamic Island) while you\'re connected.',
     voz: 'Voice',
     vozSub: 'Master switch for the voice alerts.',
     vozNota: 'Each session starts with these. During a session you can change the alerts from Lap. Periodic alerts repeat every N minutes: tap to change the interval.',
@@ -639,6 +641,23 @@ const en: Textos = {
     radioClaveMal: 'Wrong password.',
     radioVisible: 'Show Radio in the menu',
     radioVisibleSub: 'Turn it off to hide it again (the password will be needed again).',
+  },
+
+  // Pantalla bloqueada: Live Activity / Dynamic Island (iOS) y notificación fija (Android).
+  bloqueo: {
+    manga: (n: number) => `Heat ${n}`,
+    enPausa: 'Paused',
+    enPista: 'On track',
+    descansas: 'You sit out this heat',
+    terminaste: 'You\'ve run all your heats',
+    terminada: 'Race finished',
+    sinConexion: 'No connection',
+    esperando: 'Waiting for the start',
+    ultima: 'Last',
+    mejor: 'Best',
+    quedan: 'Left',
+    vueltas: (n: number) => (n === 1 ? '1 lap' : `${n} laps`),
+    posicion: 'Pos.',
   },
 
   progreso: {

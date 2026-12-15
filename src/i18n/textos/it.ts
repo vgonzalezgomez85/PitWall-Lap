@@ -629,6 +629,8 @@ const it: Textos = {
     lap: 'Opzioni di Lap',
     estrategia: 'Strategia gomme',
     estrategiaSub: 'Piano di cambi gomme e avvisi nella schermata Lap. Disattivata, non viene calcolata né mostrata.',
+    bloqueo: 'Tempi sulla schermata di blocco',
+    bloqueoSub: 'Ultimo giro, posizione e tempo rimanente sulla schermata di blocco (e nella Dynamic Island dell\'iPhone) mentre sei connesso.',
     voz: 'Voce',
     vozSub: 'Interruttore generale degli avvisi vocali.',
     vozNota: "Ogni sessione parte con questi valori. Durante la sessione puoi cambiare gli avvisi da Lap. Gli avvisi periodici si ripetono ogni N minuti: tocca per cambiare l'intervallo.",
@@ -639,6 +641,23 @@ const it: Textos = {
     radioClaveMal: 'Password errata.',
     radioVisible: 'Mostra la Radio nel menu',
     radioVisibleSub: 'Disattivalo per nasconderla di nuovo (servirà di nuovo la password).',
+  },
+
+  // Pantalla bloqueada: Live Activity / Dynamic Island (iOS) y notificación fija (Android).
+  bloqueo: {
+    manga: (n: number) => `Manche ${n}`,
+    enPausa: 'In pausa',
+    enPista: 'In pista',
+    descansas: 'Riposi in questa manche',
+    terminaste: 'Hai corso tutte le tue manche',
+    terminada: 'Gara finita',
+    sinConexion: 'Senza connessione',
+    esperando: 'In attesa della partenza',
+    ultima: 'Ultimo',
+    mejor: 'Migliore',
+    quedan: 'Restano',
+    vueltas: (n: number) => (n === 1 ? '1 giro' : `${n} giri`),
+    posicion: 'Pos.',
   },
 
   progreso: {

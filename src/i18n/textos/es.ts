@@ -628,6 +628,8 @@ const es = {
     lap: 'Opciones de Lap',
     estrategia: 'Estrategia de neumáticos',
     estrategiaSub: 'Plan de cambios de goma y avisos en la pantalla de Lap. Apagada, no se calcula ni se muestra.',
+    bloqueo: 'Tiempos en la pantalla bloqueada',
+    bloqueoSub: 'Última vuelta, posición y tiempo que queda en la pantalla bloqueada (y en la Dynamic Island del iPhone) mientras estás conectado.',
     voz: 'Voz',
     vozSub: 'Interruptor general de los avisos de voz.',
     vozNota: 'Con esto arranca cada sesión. Durante la sesión puedes cambiar los avisos desde Lap. Los avisos periódicos se repiten cada N minutos: toca para cambiar el intervalo.',
@@ -638,6 +640,23 @@ const es = {
     radioClaveMal: 'Contraseña incorrecta.',
     radioVisible: 'Mostrar Radio en el menú',
     radioVisibleSub: 'Apágalo para volver a ocultarla (hará falta la contraseña otra vez).',
+  },
+
+  // Pantalla bloqueada: Live Activity / Dynamic Island (iOS) y notificación fija (Android).
+  bloqueo: {
+    manga: (n: number) => `Manga ${n}`,
+    enPausa: 'En pausa',
+    enPista: 'En pista',
+    descansas: 'Descansas esta manga',
+    terminaste: 'Ya has corrido todas tus mangas',
+    terminada: 'Carrera terminada',
+    sinConexion: 'Sin conexión',
+    esperando: 'Esperando la salida',
+    ultima: 'Última',
+    mejor: 'Mejor',
+    quedan: 'Quedan',
+    vueltas: (n: number) => (n === 1 ? '1 vuelta' : `${n} vueltas`),
+    posicion: 'Pos.',
   },
 
   progreso: {

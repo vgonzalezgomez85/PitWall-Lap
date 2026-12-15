@@ -128,6 +128,9 @@ public class BackgroundTtsModule: Module {
         self?.sendEvent("onLocucion", ["hablando": hablando])
       }
       self.synth.delegate = self.delegado
+      // Live Activities que quedaran de una ejecución anterior (la app se
+      // cerró conectada): ya no se actualizan, fuera.
+      PantallaBloqueada.terminarTodas()
       // Cascos que se conectan o desconectan: se avisa a JS para recalcular
       // la salida (y el aviso de «ponte cascos»).
       self.observadorRuta = NotificationCenter.default.addObserver(
@@ -146,9 +149,15 @@ public class BackgroundTtsModule: Module {
 
     OnDestroy {
       if let o = self.observadorRuta { NotificationCenter.default.removeObserver(o) }
+      PantallaBloqueada.terminarTodas()
     }
 
     // Radio: altavoz sí/no. Solo tiene efecto con la voz activa (modoVoz).
+    // Tiempos en la pantalla bloqueada (Live Activity). nil: quitarla.
+    Function("actividad") { (datos: [String: Any]?) -> String in
+      PantallaBloqueada.fijar(datos)
+    }
+
     Function("altavoz") { (activo: Bool) -> Void in
       self.altavoz = activo
       if self.modoVoz { _ = self.configureAudioSession() }

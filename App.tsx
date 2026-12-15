@@ -8,6 +8,7 @@ import { setAudioModeAsync } from 'expo-audio';
 import { SourceProvider } from './src/data/sourceContext';
 import { TireStrategyProvider } from './src/strategy/useTireStrategy';
 import { useAutoSaveHistory } from './src/data/useAutoSaveHistory';
+import { usePantallaBloqueada } from './src/data/usePantallaBloqueada';
 import { migrateLegacyStorage } from './src/data/migrateStorage';
 import { prewarmLocalNetworkPermission } from './src/data/discovery';
 import { fijarVertical } from './src/ui/orientacion';
@@ -56,6 +57,8 @@ function AppInner() {
   // Hook que escucha snapshots de fin de carrera y los persiste localmente.
   // Tiene que ir DENTRO de SourceProvider para acceder al subscribe.
   useAutoSaveHistory();
+  // Tiempos en la pantalla bloqueada (Live Activity / notificación fija).
+  usePantallaBloqueada();
   // Margen inferior del sistema para TODAS las pantallas. Con edge-to-edge en
   // Android el contenido se dibuja bajo la barra de navegación, y lo último de
   // una pantalla con scroll (p. ej. «Borrar stint») quedaba tapado por ella.
