@@ -187,6 +187,7 @@ const ca: Textos = {
     chipMitadManga: 'Mitja mànega',
     chipUltimoMin: 'Últim min',
     chip30s: '30 s',
+    chipResumenManga: 'Resum de mànega',
     periodicos: 'Periòdics · toca per canviar l\'interval',
     chipMediaCarril: 'Mitjana mànega',
     chipMediaCarrera: 'Mitjana cursa',
@@ -725,6 +726,12 @@ const ca: Textos = {
     paraSubir: (t: string) => `Per pujar, ${t}`,
     ordinales: ['primer', 'segon', 'tercer', 'quart', 'cinquè', 'sisè', 'setè', 'vuitè', 'novè', 'desè'],
     puesto: (n: number) => `posició ${n}`,
+    resumenManga: (n: number) => `Mànega ${n}`,
+    resumenVueltas: (n: number) => (n === 1 ? 'una volta' : `${n} voltes`),
+    resumenMejor: (t: string) => `millor ${t}`,
+    resumenMedia: (t: string) => `mitjana ${t}`,
+    posicionesGanadas: (n: number) => (n === 1 ? 'has guanyat una posició' : `has guanyat ${n} posicions`),
+    posicionesPerdidas: (n: number) => (n === 1 ? 'has perdut una posició' : `has perdut ${n} posicions`),
   },
 };
 

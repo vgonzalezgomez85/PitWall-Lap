@@ -187,6 +187,7 @@ const pt: Textos = {
     chipMitadManga: 'Meia manga',
     chipUltimoMin: 'Último min',
     chip30s: '30 s',
+    chipResumenManga: 'Resumo da manga',
     periodicos: 'Periódicos · toca para mudar o intervalo',
     chipMediaCarril: 'Média manga',
     chipMediaCarrera: 'Média corrida',
@@ -725,6 +726,12 @@ const pt: Textos = {
     paraSubir: (t: string) => `Para subir, ${t}`,
     ordinales: ['primeiro', 'segundo', 'terceiro', 'quarto', 'quinto', 'sexto', 'sétimo', 'oitavo', 'nono', 'décimo'],
     puesto: (n: number) => `posição ${n}`,
+    resumenManga: (n: number) => `Manga ${n}`,
+    resumenVueltas: (n: number) => (n === 1 ? 'uma volta' : `${n} voltas`),
+    resumenMejor: (t: string) => `melhor ${t}`,
+    resumenMedia: (t: string) => `média ${t}`,
+    posicionesGanadas: (n: number) => (n === 1 ? 'ganhaste uma posição' : `ganhaste ${n} posições`),
+    posicionesPerdidas: (n: number) => (n === 1 ? 'perdeste uma posição' : `perdeste ${n} posições`),
   },
 };
 

@@ -189,6 +189,7 @@ const eu: Textos = {
     chipMitadManga: 'Manga erdia',
     chipUltimoMin: 'Azken min',
     chip30s: '30 s',
+    chipResumenManga: 'Mangaren laburpena',
     periodicos: 'Aldizkakoak · ukitu tartea aldatzeko',
     chipMediaCarril: 'Mangako b.b.',
     chipMediaCarrera: 'Lasterketako b.b.',
@@ -727,6 +728,12 @@ const eu: Textos = {
     paraSubir: (t: string) => `Igotzeko, ${t}`,
     ordinales: ['lehena', 'bigarrena', 'hirugarrena', 'laugarrena', 'bosgarrena', 'seigarrena', 'zazpigarrena', 'zortzigarrena', 'bederatzigarrena', 'hamargarrena'],
     puesto: (n: number) => `postua ${n}`,
+    resumenManga: (n: number) => `${n}. manga`,
+    resumenVueltas: (n: number) => (n === 1 ? 'itzuli bat' : `${n} itzuli`),
+    resumenMejor: (t: string) => `onena ${t}`,
+    resumenMedia: (t: string) => `batez bestekoa ${t}`,
+    posicionesGanadas: (n: number) => (n === 1 ? 'postu bat irabazi duzu' : `${n} postu irabazi dituzu`),
+    posicionesPerdidas: (n: number) => (n === 1 ? 'postu bat galdu duzu' : `${n} postu galdu dituzu`),
   },
 };
 

@@ -187,6 +187,7 @@ const it: Textos = {
     chipMitadManga: 'Metà manche',
     chipUltimoMin: 'Ultimo min',
     chip30s: '30 s',
+    chipResumenManga: 'Riepilogo manche',
     periodicos: 'Periodici · tocca per cambiare l\'intervallo',
     chipMediaCarril: 'Media manche',
     chipMediaCarrera: 'Media gara',
@@ -725,6 +726,12 @@ const it: Textos = {
     paraSubir: (t: string) => `Per salire, ${t}`,
     ordinales: ['primo', 'secondo', 'terzo', 'quarto', 'quinto', 'sesto', 'settimo', 'ottavo', 'nono', 'decimo'],
     puesto: (n: number) => `posizione ${n}`,
+    resumenManga: (n: number) => `Manche ${n}`,
+    resumenVueltas: (n: number) => (n === 1 ? 'un giro' : `${n} giri`),
+    resumenMejor: (t: string) => `migliore ${t}`,
+    resumenMedia: (t: string) => `media ${t}`,
+    posicionesGanadas: (n: number) => (n === 1 ? 'hai guadagnato una posizione' : `hai guadagnato ${n} posizioni`),
+    posicionesPerdidas: (n: number) => (n === 1 ? 'hai perso una posizione' : `hai perso ${n} posizioni`),
   },
 };
 

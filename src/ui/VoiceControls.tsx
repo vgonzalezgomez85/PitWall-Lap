@@ -36,6 +36,7 @@ export default function VoiceControls({ settings, toggle, update, full, clasific
       <Text style={type.label}>{c.avisosVoz}</Text>
       <View style={styles.togglesRow}>
         <Chip label={c.chipVueltas} active={settings.sayLaps} onPress={() => toggle('sayLaps')} />
+        <Chip label={c.chipResumenManga} active={settings.sayMangaSummary} onPress={() => toggle('sayMangaSummary')} />
         {full && (
           <>
             <Chip label={c.chipPosicion}   active={settings.sayPositionChange} onPress={() => toggle('sayPositionChange')} />

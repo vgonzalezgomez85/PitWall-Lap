@@ -17,6 +17,7 @@ export interface VoiceSettings {
   sayHalfManga: boolean;        // aviso al llegar a la mitad del tiempo
   sayLastMinute: boolean;       // aviso 60s antes del fin
   sayLast30s: boolean;          // aviso 30s antes del fin
+  sayMangaSummary: boolean;     // resumen al acabar la manga (vueltas, mejor, media, posiciones)
 
   // Avanzado
   sayAveragesEveryMin: number;  // media de carril (manga): 0 = off; ≥1 = cada N min
@@ -32,6 +33,7 @@ export const DEFAULT_SETTINGS: VoiceSettings = {
   sayHalfManga: true,
   sayLastMinute: true,
   sayLast30s: true,
+  sayMangaSummary: true,
   sayAveragesEveryMin: 0,
   sayRaceAvgEveryMin: 0,
   sayGapsEveryMin: 0,

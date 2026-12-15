@@ -187,6 +187,7 @@ const nl: Textos = {
     chipMitadManga: 'Halverwege',
     chipUltimoMin: 'Laatste min',
     chip30s: '30 s',
+    chipResumenManga: 'Samenvatting heat',
     periodicos: 'Periodiek · tik om het interval te wijzigen',
     chipMediaCarril: 'Gem. heat',
     chipMediaCarrera: 'Gem. race',
@@ -725,6 +726,12 @@ const nl: Textos = {
     paraSubir: (t: string) => `Om te stijgen, ${t}`,
     ordinales: ['eerste', 'tweede', 'derde', 'vierde', 'vijfde', 'zesde', 'zevende', 'achtste', 'negende', 'tiende'],
     puesto: (n: number) => `positie ${n}`,
+    resumenManga: (n: number) => `Heat ${n}`,
+    resumenVueltas: (n: number) => (n === 1 ? 'één ronde' : `${n} ronden`),
+    resumenMejor: (t: string) => `beste ${t}`,
+    resumenMedia: (t: string) => `gemiddelde ${t}`,
+    posicionesGanadas: (n: number) => (n === 1 ? 'één plaats gewonnen' : `${n} plaatsen gewonnen`),
+    posicionesPerdidas: (n: number) => (n === 1 ? 'één plaats verloren' : `${n} plaatsen verloren`),
   },
 };
 

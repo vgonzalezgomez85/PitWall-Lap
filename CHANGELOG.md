@@ -18,6 +18,11 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.5.0] — 2026-12-14
+
+### Añadido
+- **Resumen hablado al acabar la manga.** Detrás del aviso de fin («Fin de la manga, tercero») la voz resume tu manga: «Manga 3: 42 vueltas, mejor 7 81, media 7 96, has ganado una posición». La media sale con dos vueltas válidas o más (sin salidas ni el primer paso por meta), y las posiciones, si han cambiado y el cronómetro las da. Funciona con PitWall, TicTac y Radio; en la pole no. Se activa o desactiva con el chip **Resumen de manga** en *Voz y ajustes* y en Ajustes; viene activado.
+
 ## [2.4.4] — 2026-12-14
 
 ### Corregido

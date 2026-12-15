@@ -187,6 +187,7 @@ const en: Textos = {
     chipMitadManga: 'Halfway',
     chipUltimoMin: 'Last min',
     chip30s: '30 s',
+    chipResumenManga: 'Heat summary',
     periodicos: 'Periodic · tap to change the interval',
     chipMediaCarril: 'Lane avg',
     chipMediaCarrera: 'Race avg',
@@ -725,6 +726,12 @@ const en: Textos = {
     paraSubir: (t: string) => `To move up, ${t}`,
     ordinales: ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'],
     puesto: (n: number) => `position ${n}`,
+    resumenManga: (n: number) => `Heat ${n}`,
+    resumenVueltas: (n: number) => (n === 1 ? 'one lap' : `${n} laps`),
+    resumenMejor: (t: string) => `best ${t}`,
+    resumenMedia: (t: string) => `average ${t}`,
+    posicionesGanadas: (n: number) => (n === 1 ? 'up one position' : `up ${n} positions`),
+    posicionesPerdidas: (n: number) => (n === 1 ? 'down one position' : `down ${n} positions`),
   },
 };
 

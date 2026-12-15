@@ -17,6 +17,7 @@ import { useDataSource, useSourceEvent } from '../data/sourceContext';
 import { speak, speakTime, shutUp } from './speak';
 import { useVoiceSettings, type VoiceSettings } from './settings';
 import { crearAgrupadorPosicion, cuentaParaMedia, locutaAvisosDeClasificacion, mediaAnunciable, type AgrupadorPosicion } from './avisos';
+import { resumenManga } from './resumenManga';
 import { useIdioma } from '../i18n/IdiomaContext';
 import { ordinalHablado, type TextosVoz } from '../i18n';
 import type { ClaveAviso } from '../radio/mensajes';
@@ -61,7 +62,12 @@ export function useVoice(): { settings: VoiceSettings; toggle: (k: keyof VoiceSe
 
     switch (e.type) {
       case 'lap-completed': {
-        if (cuentaParaMedia(e)) vueltasValidasRef.current += 1;
+        if (cuentaParaMedia(e)) {
+          vueltasValidasRef.current += 1;
+          if (e.lapTimeMs != null) mangaRef.current.tiemposValidos.push(e.lapTimeMs);
+        }
+        mangaRef.current.vueltas = Math.max(mangaRef.current.vueltas, e.lapCount);
+        mangaRef.current.posInicio ??= stateRef.current.position;
         if (!s.sayLaps) return;
         const tiempo = speakTime(e.lapTimeMs, v);
         const ms = e.lapTimeMs;
@@ -113,11 +119,14 @@ export function useVoice(): { settings: VoiceSettings; toggle: (k: keyof VoiceSe
         break;
       case 'race-started':
         vueltasValidasRef.current = 0;
+        mangaRef.current = mangaVacia();
         break;
       case 'manga-changed':
         posicionRef.current?.cancelar();
         bestLapRef.current = null;
         vueltasValidasRef.current = 0;
+        // La posición con la que empieza la manga es la que traía de la anterior.
+        mangaRef.current = { ...mangaVacia(), posInicio: stateRef.current.position };
         if (e.newLane != null) {
           speak(stateRef.current.pole ? v.poleTuTurno(e.newLane)
             : e.lastManga ? `${v.tuTurno(e.newLane)}, ${v.ultimaManga}` : v.tuTurno(e.newLane));
@@ -130,6 +139,20 @@ export function useVoice(): { settings: VoiceSettings; toggle: (k: keyof VoiceSe
         // TicTac nuevo: posición final de la clasificación cerrada.
         const fin = e.raceOver ? v.finCarrera : v.finManga;
         speak(e.position != null ? `${fin}, ${ordinalHablado(e.position, v)}` : fin);
+        // Resumen de la manga, una sola vez (el fin puede llegar repetido).
+        const m = mangaRef.current;
+        mangaRef.current = mangaVacia();
+        if (s.sayMangaSummary) {
+          const st = stateRef.current;
+          const resumen = resumenManga({
+            mangaNum: st.currentMangaNum,
+            vueltas: m.vueltas,
+            tiemposValidos: m.tiemposValidos,
+            posInicio: m.posInicio,
+            posFin: e.position ?? st.position,
+          }, v, ms => speakTime(ms, v));
+          if (resumen) speak(resumen);
+        }
         break;
       }
       case 'manga-paused':
@@ -143,6 +166,7 @@ export function useVoice(): { settings: VoiceSettings; toggle: (k: keyof VoiceSe
       case 'manga-cancelled':
         bestLapRef.current = null;
         vueltasValidasRef.current = 0;
+        mangaRef.current = { ...mangaVacia(), posInicio: mangaRef.current.posInicio };
         speak(v.mangaDetenida);
         break;
       // Vuelta fantasma en MI carril (cruce demasiado rápido, no cuenta): no
@@ -253,6 +277,8 @@ export function useVoice(): { settings: VoiceSettings; toggle: (k: keyof VoiceSe
   const bestLapRef           = useRef<number | null>(null);
   // Vueltas válidas (sin salidas ni primer paso) de la manga en curso.
   const vueltasValidasRef    = useRef(0);
+  // Lo que se va a resumir al acabar la manga.
+  const mangaRef             = useRef<MangaEnCurso>(mangaVacia());
 
   // El keep-alive en background lo hace el módulo nativo `BackgroundTts`
   // vía AVAudioEngine (loop infinito de ruido inaudible). Aquí solo
@@ -269,10 +295,22 @@ export function useVoice(): { settings: VoiceSettings; toggle: (k: keyof VoiceSe
     lastRaceAvgMinuteRef.current = -1;
     bestLapRef.current = null;
     vueltasValidasRef.current = 0;
+    mangaRef.current = mangaVacia();
     posicionRef.current?.cancelar();
   }, [raceInfo?.source]);
 
   return { settings, toggle, update, ready };
+}
+
+/** Datos de la manga en curso para el resumen final. */
+interface MangaEnCurso {
+  vueltas: number;
+  tiemposValidos: number[];
+  posInicio: number | null;
+}
+
+function mangaVacia(): MangaEnCurso {
+  return { vueltas: 0, tiemposValidos: [], posInicio: null };
 }
 
 // Solo avisamos del rival si está a esta diferencia de vueltas o menos.

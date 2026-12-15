@@ -186,6 +186,7 @@ const es = {
     chipMitadManga: 'Mitad carrera',
     chipUltimoMin: 'Último min',
     chip30s: 'Últimos 30 s',
+    chipResumenManga: 'Resumen de manga',
     periodicos: 'Periódicos · toca para cambiar el intervalo',
     chipMediaCarril: 'Media de carril',
     chipMediaCarrera: 'Media carrera',
@@ -726,6 +727,13 @@ const es = {
     paraSubir: (t: string) => `Para subir, ${t}`,
     ordinales: ['primero', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo'],
     puesto: (n: number) => `puesto ${n}`,
+    // Resumen al acabar la manga: «Manga 3: 42 vueltas, mejor 7 81, media 7 96, has ganado una posición».
+    resumenManga: (n: number) => `Manga ${n}`,
+    resumenVueltas: (n: number) => (n === 1 ? 'una vuelta' : `${n} vueltas`),
+    resumenMejor: (t: string) => `mejor ${t}`,
+    resumenMedia: (t: string) => `media ${t}`,
+    posicionesGanadas: (n: number) => (n === 1 ? 'has ganado una posición' : `has ganado ${n} posiciones`),
+    posicionesPerdidas: (n: number) => (n === 1 ? 'has perdido una posición' : `has perdido ${n} posiciones`),
   },
 };
 
