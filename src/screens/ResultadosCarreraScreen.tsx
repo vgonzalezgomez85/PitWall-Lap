@@ -12,6 +12,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { WebView } from 'react-native-webview';
 import { Paths } from 'expo-file-system';
 
+import { rutaLocalVigente } from '../data/descargasCarrera';
 import { getSnapshot } from '../data/historyStore';
 import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
@@ -37,7 +38,8 @@ export default function ResultadosCarreraScreen({ route }: Props) {
     let vivo = true;
     void getSnapshot(clave).then(snap => {
       if (!vivo) return;
-      setPagina(snap?.resultadosLocalPath ? { uri: snap.resultadosLocalPath, nombre: snap.name } : null);
+      const uri = rutaLocalVigente(snap?.resultadosLocalPath);
+      setPagina(snap && uri ? { uri, nombre: snap.name } : null);
     });
     return () => { vivo = false; };
   }, [clave]);

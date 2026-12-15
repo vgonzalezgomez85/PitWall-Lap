@@ -641,6 +641,25 @@ const fr: Textos = {
     radioVisibleSub: 'Désactive-le pour la masquer à nouveau (le mot de passe sera de nouveau nécessaire).',
   },
 
+  copia: {
+    seccion: 'Sauvegarde',
+    texto: 'Enregistre dans un fichier tes résultats, entraînements, calendrier et réglages, pour les passer sur un autre téléphone ou les garder à l\'abri.',
+    exportar: 'Faire une sauvegarde',
+    restaurar: 'Restaurer une sauvegarde',
+    haciendo: 'Préparation de la sauvegarde…',
+    restaurando: 'Restauration…',
+    confirmarTitulo: 'Restaurer cette sauvegarde ?',
+    confirmarTexto: (fecha: string, version: string, r: { carreras: number; stints: number; eventos: number; entrenosCompeticion: number; archivos: number }) =>
+      `Sauvegarde du ${fecha} (v${version}) : ${r.carreras} courses, ${r.stints} relais, ${r.eventos} courses du calendrier, ${r.entrenosCompeticion} essais de compétition et ${r.archivos} fichiers.\n\nElle remplace tout ce qu\'il y a sur ce téléphone.`,
+    confirmar: 'Restaurer',
+    hecha: 'Sauvegarde restaurée',
+    hechaTexto: 'Ferme l\'app et rouvre-la pour appliquer les réglages et la langue.',
+    noEsCopia: 'Ce fichier n\'est pas une sauvegarde de PitWall Lap.',
+    formatoNuevo: 'La sauvegarde vient d\'une version plus récente de PitWall Lap. Mets l\'app à jour et réessaie.',
+    errorHacer: 'Impossible de faire la sauvegarde.',
+    errorRestaurar: 'Impossible de restaurer la sauvegarde. Tes données sont comme avant.',
+  },
+
   actualizacion: {
     titulo: (v: string) => `Une nouvelle version est disponible : v${v}`,
     texto: 'Télécharge la mise à jour pour avoir les dernières améliorations.',

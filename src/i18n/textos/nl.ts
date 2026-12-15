@@ -641,6 +641,25 @@ const nl: Textos = {
     radioVisibleSub: 'Zet dit uit om hem weer te verbergen (dan is het wachtwoord opnieuw nodig).',
   },
 
+  copia: {
+    seccion: 'Back-up',
+    texto: 'Bewaar je uitslagen, trainingen, kalender en instellingen in een bestand, om ze naar een andere telefoon te zetten of veilig te bewaren.',
+    exportar: 'Back-up maken',
+    restaurar: 'Back-up terugzetten',
+    haciendo: 'Back-up voorbereiden…',
+    restaurando: 'Terugzetten…',
+    confirmarTitulo: 'Deze back-up terugzetten?',
+    confirmarTexto: (fecha: string, version: string, r: { carreras: number; stints: number; eventos: number; entrenosCompeticion: number; archivos: number }) =>
+      `Back-up van ${fecha} (v${version}): ${r.carreras} races, ${r.stints} stints, ${r.eventos} kalenderraces, ${r.entrenosCompeticion} wedstrijdtrainingen en ${r.archivos} bestanden.\n\nDit vervangt alles wat nu op deze telefoon staat.`,
+    confirmar: 'Terugzetten',
+    hecha: 'Back-up teruggezet',
+    hechaTexto: 'Sluit de app en open hem opnieuw om de instellingen en taal toe te passen.',
+    noEsCopia: 'Dat bestand is geen back-up van PitWall Lap.',
+    formatoNuevo: 'De back-up is van een nieuwere versie van PitWall Lap. Werk de app bij en probeer opnieuw.',
+    errorHacer: 'Back-up maken is niet gelukt.',
+    errorRestaurar: 'Terugzetten is niet gelukt. Je gegevens zijn ongewijzigd.',
+  },
+
   actualizacion: {
     titulo: (v: string) => `Er is een nieuwe versie: v${v}`,
     texto: 'Download de update voor de nieuwste verbeteringen.',

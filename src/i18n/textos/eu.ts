@@ -643,6 +643,25 @@ const eu: Textos = {
     radioVisibleSub: 'Itzali berriro ezkutatzeko (pasahitza beharko da berriro).',
   },
 
+  copia: {
+    seccion: 'Babeskopia',
+    texto: 'Gorde fitxategi batean emaitzak, entrenamenduak, egutegia eta ezarpenak, beste mugikor batera pasatzeko edo seguru izateko.',
+    exportar: 'Egin babeskopia',
+    restaurar: 'Leheneratu babeskopia',
+    haciendo: 'Babeskopia prestatzen…',
+    restaurando: 'Leheneratzen…',
+    confirmarTitulo: 'Babeskopia hau leheneratu?',
+    confirmarTexto: (fecha: string, version: string, r: { carreras: number; stints: number; eventos: number; entrenosCompeticion: number; archivos: number }) =>
+      `${fecha} babeskopia (v${version}): ${r.carreras} lasterketa, ${r.stints} stint, egutegiko ${r.eventos} lasterketa, ${r.entrenosCompeticion} lehiaketa-entrenamendu eta ${r.archivos} fitxategi.\n\nMugikor honetan orain dagoen guztia ordezkatzen du.`,
+    confirmar: 'Leheneratu',
+    hecha: 'Babeskopia leheneratuta',
+    hechaTexto: 'Itxi aplikazioa eta ireki berriro ezarpenak eta hizkuntza aplikatzeko.',
+    noEsCopia: 'Fitxategi hori ez da PitWall Lap-en babeskopia bat.',
+    formatoNuevo: 'Babeskopia PitWall Lap-en bertsio berriago batekoa da. Eguneratu aplikazioa eta saiatu berriro.',
+    errorHacer: 'Ezin izan da babeskopia egin.',
+    errorRestaurar: 'Ezin izan da babeskopia leheneratu. Zure datuak lehen bezala daude.',
+  },
+
   actualizacion: {
     titulo: (v: string) => `Bertsio berri bat dago: v${v}`,
     texto: 'Deskargatu eguneraketa azken hobekuntzak izateko.',

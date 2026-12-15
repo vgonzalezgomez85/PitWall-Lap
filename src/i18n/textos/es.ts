@@ -640,6 +640,25 @@ const es = {
     radioVisibleSub: 'Apágalo para volver a ocultarla (hará falta la contraseña otra vez).',
   },
 
+  copia: {
+    seccion: 'Copia de seguridad',
+    texto: 'Guarda en un archivo tus resultados, entrenos, calendario y ajustes, para pasarlos a otro móvil o tenerlos a salvo.',
+    exportar: 'Hacer copia',
+    restaurar: 'Restaurar copia',
+    haciendo: 'Preparando copia…',
+    restaurando: 'Restaurando…',
+    confirmarTitulo: '¿Restaurar esta copia?',
+    confirmarTexto: (fecha: string, version: string, r: { carreras: number; stints: number; eventos: number; entrenosCompeticion: number; archivos: number }) =>
+      `Copia del ${fecha} (v${version}): ${r.carreras} carreras, ${r.stints} stints, ${r.eventos} carreras del calendario, ${r.entrenosCompeticion} entrenos de competición y ${r.archivos} archivos.\n\nSustituye todo lo que hay ahora en este móvil.`,
+    confirmar: 'Restaurar',
+    hecha: 'Copia restaurada',
+    hechaTexto: 'Cierra la app y vuelve a abrirla para que se apliquen los ajustes y el idioma.',
+    noEsCopia: 'Ese archivo no es una copia de PitWall Lap.',
+    formatoNuevo: 'La copia es de una versión más nueva de PitWall Lap. Actualiza la app y vuelve a probar.',
+    errorHacer: 'No se pudo hacer la copia.',
+    errorRestaurar: 'No se pudo restaurar la copia. Tus datos siguen como estaban.',
+  },
+
   actualizacion: {
     titulo: (v: string) => `Hay una versión nueva: v${v}`,
     texto: 'Descarga la actualización para tener las últimas mejoras.',

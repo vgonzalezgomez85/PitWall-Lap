@@ -4,11 +4,17 @@
 
 import { useState } from 'react';
 import {
-  Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
+  Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
 } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as Sharing from 'expo-sharing';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { useAjustes } from '../data/AjustesContext';
+import { getCurrentVersion } from '../data/appVersion';
+import { resumenCopia } from '../data/copiaSeguridad';
+import { crearCopia, leerCopia, restaurarCopia } from '../data/copiaSeguridadStore';
+import Button from '../ui/Button';
 import { useIdioma } from '../i18n/IdiomaContext';
 import { nombreIdioma } from '../i18n/idiomas';
 import { claveRadioValida } from '../radio/desbloqueo';
@@ -45,6 +51,83 @@ function FilaInterruptor({ titulo, texto, valor, onChange }: {
         ios_backgroundColor={colors.border}
       />
     </View>
+  );
+}
+
+/** Copia de seguridad: todo a un archivo, y de un archivo al móvil. */
+function SeccionCopia() {
+  const { t, locale } = useIdioma();
+  const c = t.copia;
+  const [ocupado, setOcupado] = useState<'haciendo' | 'restaurando' | null>(null);
+
+  async function hacer() {
+    setOcupado('haciendo');
+    try {
+      const uri = await crearCopia(getCurrentVersion());
+      await Sharing.shareAsync(uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: c.seccion });
+    } catch (e) {
+      console.warn('[copia]', e);
+      Alert.alert(t.comun.error, c.errorHacer);
+    } finally {
+      setOcupado(null);
+    }
+  }
+
+  async function elegir() {
+    let uri: string | undefined;
+    try {
+      const r = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
+      uri = r.canceled ? undefined : r.assets[0]?.uri;
+    } catch {
+      return;
+    }
+    if (!uri) return;
+    const copia = await leerCopia(uri).catch(() => 'no-es-copia' as const);
+    if (copia === 'formato-nuevo') { Alert.alert(c.seccion, c.formatoNuevo); return; }
+    if (typeof copia === 'string') { Alert.alert(c.seccion, c.noEsCopia); return; }
+    const fecha = new Date(copia.creada);
+    const fechaTexto = Number.isNaN(fecha.getTime()) ? '?' : fecha.toLocaleDateString(locale);
+    Alert.alert(c.confirmarTitulo, c.confirmarTexto(fechaTexto, copia.version, resumenCopia(copia)), [
+      { text: t.comun.cancelar, style: 'cancel' },
+      {
+        text: c.confirmar, style: 'destructive',
+        onPress: async () => {
+          setOcupado('restaurando');
+          try {
+            await restaurarCopia(copia, (evento, aviso) => {
+              const cuerpo = t.calendario.avisoCuerpo[aviso];
+              return evento.lugar ? `${cuerpo} · ${evento.lugar}` : cuerpo;
+            });
+            Alert.alert(c.hecha, c.hechaTexto);
+          } catch {
+            Alert.alert(t.comun.error, c.errorRestaurar);
+          } finally {
+            setOcupado(null);
+          }
+        },
+      },
+    ]);
+  }
+
+  return (
+    <Card style={styles.tarjeta}>
+      <Text style={type.caption}>{c.texto}</Text>
+      <View style={styles.copiaBotones}>
+        <Button
+          label={ocupado === 'haciendo' ? c.haciendo : c.exportar}
+          onPress={hacer}
+          disabled={ocupado != null}
+          style={styles.copiaBoton}
+        />
+        <Button
+          label={ocupado === 'restaurando' ? c.restaurando : c.restaurar}
+          variant="outline"
+          onPress={elegir}
+          disabled={ocupado != null}
+          style={styles.copiaBoton}
+        />
+      </View>
+    </Card>
   );
 }
 
@@ -160,6 +243,10 @@ export default function AjustesScreen({ navigation }: Props) {
         <Text style={type.caption}>{a.vozNota}</Text>
       </Section>
 
+      <Section title={t.copia.seccion}>
+        <SeccionCopia />
+      </Section>
+
       <Section title={a.radio}>
         <SeccionRadio />
       </Section>
@@ -195,4 +282,6 @@ const styles = StyleSheet.create({
   claveBotonTexto: { color: colors.onAccent, fontSize: 15, fontWeight: '700' },
   claveError: { color: colors.danger, marginTop: spacing.sm, fontSize: 14 },
   pulsado: { opacity: 0.65 },
+  copiaBotones: { gap: spacing.md, marginTop: spacing.md },
+  copiaBoton: { alignSelf: 'stretch' },
 });

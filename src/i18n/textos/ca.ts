@@ -641,6 +641,25 @@ const ca: Textos = {
     radioVisibleSub: 'Apaga-ho per tornar-la a amagar (caldrà la contrasenya un altre cop).',
   },
 
+  copia: {
+    seccion: 'Còpia de seguretat',
+    texto: 'Desa en un fitxer els resultats, entrenaments, calendari i ajustos, per passar-los a un altre mòbil o tenir-los a recer.',
+    exportar: 'Fes una còpia',
+    restaurar: 'Restaura una còpia',
+    haciendo: 'Preparant la còpia…',
+    restaurando: 'Restaurant…',
+    confirmarTitulo: 'Vols restaurar aquesta còpia?',
+    confirmarTexto: (fecha: string, version: string, r: { carreras: number; stints: number; eventos: number; entrenosCompeticion: number; archivos: number }) =>
+      `Còpia del ${fecha} (v${version}): ${r.carreras} curses, ${r.stints} stints, ${r.eventos} curses del calendari, ${r.entrenosCompeticion} entrenaments de competició i ${r.archivos} fitxers.\n\nSubstitueix tot el que hi ha ara en aquest mòbil.`,
+    confirmar: 'Restaura',
+    hecha: 'Còpia restaurada',
+    hechaTexto: 'Tanca l\'app i torna-la a obrir perquè s\'apliquin els ajustos i l\'idioma.',
+    noEsCopia: 'Aquest fitxer no és una còpia de PitWall Lap.',
+    formatoNuevo: 'La còpia és d\'una versió més nova de PitWall Lap. Actualitza l\'app i torna-ho a provar.',
+    errorHacer: 'No s\'ha pogut fer la còpia.',
+    errorRestaurar: 'No s\'ha pogut restaurar la còpia. Les teves dades continuen com estaven.',
+  },
+
   actualizacion: {
     titulo: (v: string) => `Hi ha una versió nova: v${v}`,
     texto: "Descarrega l'actualització per tenir les últimes millores.",

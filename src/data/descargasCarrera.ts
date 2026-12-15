@@ -45,18 +45,33 @@ const LOCAL: Record<ArchivoCarrera, { campo: 'excelLocalPath' | 'resultadosLocal
   resultados: { campo: 'resultadosLocalPath', ext: 'html' },
 };
 
+/**
+ * La ruta guardada de un archivo descargado, si sigue ahí. Si no, el mismo
+ * nombre en la carpeta de documentos de ahora: la carpeta de la app cambia
+ * (otro móvil, al restaurar una copia de seguridad) y la ruta guardada es la
+ * completa. null si no está en ningún sitio.
+ */
+export function rutaLocalVigente(uri: string | null | undefined): string | null {
+  if (!uri) return null;
+  try {
+    if (new File(uri).exists) return uri;
+    const nombre = decodeURIComponent(uri.split('/').pop() ?? '');
+    if (!nombre) return null;
+    const aqui = new File(Paths.document, nombre);
+    return aqui.exists ? aqui.uri : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function asegurarArchivo(
   snap: RaceStatsSnapshot,
   archivo: ArchivoCarrera,
   { buscarEnRed = false, alBuscar }: OpcionesDescarga = {},
 ): Promise<ResultadoDescarga> {
   // ¿Ya está descargado y el fichero sigue ahí?
-  const yaLocal = snap[LOCAL[archivo].campo];
-  if (yaLocal) {
-    try {
-      if (new File(yaLocal).exists) return { ok: true, uri: yaLocal };
-    } catch { /* ruta inválida → re-descargamos */ }
-  }
+  const yaLocal = rutaLocalVigente(snap[LOCAL[archivo].campo]);
+  if (yaLocal) return { ok: true, uri: yaLocal };
   // Solo las carreras de PitWall traen archivos (las de TicTac no).
   if (!snap.excelPath) return { ok: false, motivo: 'sin-servidor' };
 

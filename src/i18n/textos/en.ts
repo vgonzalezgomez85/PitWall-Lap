@@ -641,6 +641,25 @@ const en: Textos = {
     radioVisibleSub: 'Turn it off to hide it again (the password will be needed again).',
   },
 
+  copia: {
+    seccion: 'Backup',
+    texto: 'Save your results, training, calendar and settings to a file, to move them to another phone or keep them safe.',
+    exportar: 'Make backup',
+    restaurar: 'Restore backup',
+    haciendo: 'Preparing backup…',
+    restaurando: 'Restoring…',
+    confirmarTitulo: 'Restore this backup?',
+    confirmarTexto: (fecha: string, version: string, r: { carreras: number; stints: number; eventos: number; entrenosCompeticion: number; archivos: number }) =>
+      `Backup from ${fecha} (v${version}): ${r.carreras} races, ${r.stints} stints, ${r.eventos} calendar races, ${r.entrenosCompeticion} competition practices and ${r.archivos} files.\n\nIt replaces everything currently on this phone.`,
+    confirmar: 'Restore',
+    hecha: 'Backup restored',
+    hechaTexto: 'Close the app and open it again to apply the settings and language.',
+    noEsCopia: 'That file is not a PitWall Lap backup.',
+    formatoNuevo: 'The backup is from a newer version of PitWall Lap. Update the app and try again.',
+    errorHacer: 'Could not make the backup.',
+    errorRestaurar: 'Could not restore the backup. Your data is as it was.',
+  },
+
   actualizacion: {
     titulo: (v: string) => `A new version is available: v${v}`,
     texto: 'Download the update to get the latest improvements.',

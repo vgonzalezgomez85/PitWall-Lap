@@ -18,6 +18,16 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.8.0] — 2026-12-14
+
+### Añadido
+- **Copia de seguridad.** En **Ajustes → Copia de seguridad**:
+  - **Hacer copia** guarda en un archivo (`PitWall-Lap-copia-<fecha>.json`) todo lo de la app: histórico de carreras con sus Excel, páginas de resultados y seguimiento, archivos subidos a mano, entrenamientos, entrenos de competición, calendario, ajustes, voz e idioma. Se abre el menú de compartir para guardarlo en Archivos, Drive o mandarlo por correo o WhatsApp.
+  - **Restaurar copia** lee ese archivo y, tras enseñar lo que trae (carreras, stints, calendario…) y pedir confirmación, **sustituye** lo que hay en el móvil. Los avisos del calendario se vuelven a programar. Si algo falla a mitad, el móvil se queda como estaba. Para que se apliquen los ajustes y el idioma hay que cerrar la app y volver a abrirla.
+
+### Mejorado
+- **El histórico encuentra sus archivos descargados aunque cambie la carpeta de la app.** El Excel y la página de resultados se guardaban con su ruta completa, que cambia de un móvil a otro (y al restaurar una copia). Si esa ruta ya no vale, se buscan por su nombre en la carpeta de la app.
+
 ## [2.7.0] — 2026-12-14
 
 ### Añadido
