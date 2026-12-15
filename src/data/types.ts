@@ -248,6 +248,9 @@ export interface RaceStatsSnapshot {
   /** Solo en el histórico del móvil: la clave con la que está guardada (ver
    *  `historialClave.ts`). El `raceId` no vale: cada servidor numera las suyas. */
   claveHistorial?: string;
+  /** Solo en el histórico del móvil: el piloto o equipo elegido en la app al
+   *  terminar (tu fila de la clasificación), para «Mi progreso». */
+  yo?: string | null;
   name: string;
   format: 'team' | 'individual';
   startedAt: string;

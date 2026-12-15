@@ -641,6 +641,24 @@ const it: Textos = {
     radioVisibleSub: 'Disattivalo per nasconderla di nuovo (servirà di nuovo la password).',
   },
 
+  progreso: {
+    titulo: 'I miei progressi',
+    sub: 'Come migliori in prove e gare',
+    entrenos: 'Prove per pista',
+    sinPistas: 'Aggiungi la pista ai tuoi stint di prova (salvandoli o con «Modifica dati auto») per vedere qui come migliori su ciascuna.',
+    record: 'Record',
+    mejorMedia: 'Miglior media pulita',
+    graficaMejor: 'Giro migliore',
+    graficaMedia: 'Media pulita',
+    regularidad: 'Regolarità',
+    notaGrafica: 'Ogni punto è uno stint, dal più vecchio al più recente. Media pulita: senza i giri oltre il 10 % più lenti del migliore dello stint (uscite, contatti). Regolarità (±): quanto variano quei giri; meno è meglio.',
+    pocosDatos: 'Servono 2 stint con almeno 3 giri puliti per disegnare l\'andamento.',
+    carreras: 'Gare',
+    sinCarreras: 'Ancora nessuna gara nello storico.',
+    notaCarreras: 'La tua posizione appare nelle gare salvate da questa versione, e in quelle precedenti con il monitoraggio.',
+    mejorResultado: 'Miglior risultato',
+  },
+
   copia: {
     seccion: 'Backup',
     texto: 'Salva in un file risultati, allenamenti, calendario e impostazioni, per passarli a un altro telefono o tenerli al sicuro.',
@@ -713,6 +731,7 @@ const it: Textos = {
     vsMejor: (delta: string) => `${delta} vs migliore`,
     sinVueltasGrafica: 'Nessun giro da mostrare',
     leyendaGrafica: 'Linea continua: giro · tratteggiata: media mobile (3)',
+    ejeVuelta: (n: number) => `giro ${n}`,
   },
 
   compartir: {

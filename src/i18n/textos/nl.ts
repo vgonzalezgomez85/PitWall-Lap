@@ -641,6 +641,24 @@ const nl: Textos = {
     radioVisibleSub: 'Zet dit uit om hem weer te verbergen (dan is het wachtwoord opnieuw nodig).',
   },
 
+  progreso: {
+    titulo: 'Mijn voortgang',
+    sub: 'Hoe je beter wordt in trainingen en races',
+    entrenos: 'Trainingen per baan',
+    sinPistas: 'Zet de baan bij je trainingsstints (bij het opslaan of met «Autogegevens bewerken») om hier te zien hoe je op elke baan vooruitgaat.',
+    record: 'Record',
+    mejorMedia: 'Beste schone gemiddelde',
+    graficaMejor: 'Beste ronde',
+    graficaMedia: 'Schoon gemiddelde',
+    regularidad: 'Regelmaat',
+    notaGrafica: 'Elk punt is een stint, van oud naar nieuw. Schoon gemiddelde: zonder ronden die meer dan 10 % trager zijn dan de beste van de stint (uitvallers, tikken). Regelmaat (±): hoeveel die ronden variëren; minder is beter.',
+    pocosDatos: 'Er zijn 2 stints met minstens 3 schone ronden nodig om het verloop te tekenen.',
+    carreras: 'Races',
+    sinCarreras: 'Nog geen races in de geschiedenis.',
+    notaCarreras: 'Je positie staat bij races die vanaf deze versie zijn opgeslagen, en bij eerdere met volgen.',
+    mejorResultado: 'Beste resultaat',
+  },
+
   copia: {
     seccion: 'Back-up',
     texto: 'Bewaar je uitslagen, trainingen, kalender en instellingen in een bestand, om ze naar een andere telefoon te zetten of veilig te bewaren.',
@@ -713,6 +731,7 @@ const nl: Textos = {
     vsMejor: (delta: string) => `${delta} t.o.v. beste`,
     sinVueltasGrafica: 'Geen ronden om te tonen',
     leyendaGrafica: 'Doorlopende lijn: ronde · stippellijn: voortschrijdend gemiddelde (3)',
+    ejeVuelta: (n: number) => `ronde ${n}`,
   },
 
   compartir: {

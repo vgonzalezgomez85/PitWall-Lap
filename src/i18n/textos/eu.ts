@@ -643,6 +643,24 @@ const eu: Textos = {
     radioVisibleSub: 'Itzali berriro ezkutatzeko (pasahitza beharko da berriro).',
   },
 
+  progreso: {
+    titulo: 'Nire aurrerapena',
+    sub: 'Nola hobetzen duzun entrenamenduetan eta lasterketetan',
+    entrenos: 'Entrenamenduak pistaka',
+    sinPistas: 'Jarri pista zure entrenamendu-stintei (gordetzean edo «Editatu autoaren datuak» erabiliz) hemen pista bakoitzean nola hobetzen duzun ikusteko.',
+    record: 'Errekorra',
+    mejorMedia: 'Batez besteko garbi onena',
+    graficaMejor: 'Itzuli onena',
+    graficaMedia: 'Batez besteko garbia',
+    regularidad: 'Erregulartasuna',
+    notaGrafica: 'Puntu bakoitza stint bat da, zaharrenetik berrienera. Batez besteko garbia: stintaren onena % 10 baino gehiagoz gainditzen duten itzulirik gabe (irteerak, ukituak). Erregulartasuna (±): itzuli horiek zenbat aldatzen diren; gutxiago hobe.',
+    pocosDatos: 'Gutxienez 3 itzuli garbi dituzten 2 stint behar dira bilakaera marrazteko.',
+    carreras: 'Lasterketak',
+    sinCarreras: 'Oraindik ez dago lasterketarik historian.',
+    notaCarreras: 'Zure postua bertsio honetatik aurrera gordetako lasterketetan ateratzen da, eta jarraipena duten aurrekoetan.',
+    mejorResultado: 'Emaitza onena',
+  },
+
   copia: {
     seccion: 'Babeskopia',
     texto: 'Gorde fitxategi batean emaitzak, entrenamenduak, egutegia eta ezarpenak, beste mugikor batera pasatzeko edo seguru izateko.',
@@ -715,6 +733,7 @@ const eu: Textos = {
     vsMejor: (delta: string) => `${delta} onenarekiko`,
     sinVueltasGrafica: 'Ez dago itzulirik erakusteko',
     leyendaGrafica: 'Lerro jarraitua: itzulia · puntuduna: batez besteko mugikorra (3)',
+    ejeVuelta: (n: number) => `itzulia ${n}`,
   },
 
   compartir: {

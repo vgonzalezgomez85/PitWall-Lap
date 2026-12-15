@@ -24,6 +24,7 @@ export type RootStackParamList = {
   HistoryDetail: { clave: string } | { raceId: number | string };
   /** La página de resultados guardada de una carrera, sin conexión. */
   ResultadosCarrera: { clave: string };
+  Progreso: undefined;
   Changelog: undefined;
   Idioma: undefined;
   Ajustes: undefined;

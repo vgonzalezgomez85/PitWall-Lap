@@ -641,6 +641,24 @@ const en: Textos = {
     radioVisibleSub: 'Turn it off to hide it again (the password will be needed again).',
   },
 
+  progreso: {
+    titulo: 'My progress',
+    sub: 'How you improve in practice and races',
+    entrenos: 'Practice by track',
+    sinPistas: 'Add the track to your practice stints (when saving them or with «Edit car details») to see here how you improve at each one.',
+    record: 'Record',
+    mejorMedia: 'Best clean average',
+    graficaMejor: 'Best lap',
+    graficaMedia: 'Clean average',
+    regularidad: 'Consistency',
+    notaGrafica: 'Each point is a stint, oldest to newest. Clean average: without laps more than 10 % slower than the stint\'s best (offs, contacts). Consistency (±): how much those laps vary; lower is better.',
+    pocosDatos: 'You need 2 stints with at least 3 clean laps to draw the trend.',
+    carreras: 'Races',
+    sinCarreras: 'No races in the history yet.',
+    notaCarreras: 'Your position shows in races saved from this version on, and in earlier ones with tracking.',
+    mejorResultado: 'Best result',
+  },
+
   copia: {
     seccion: 'Backup',
     texto: 'Save your results, training, calendar and settings to a file, to move them to another phone or keep them safe.',
@@ -713,6 +731,7 @@ const en: Textos = {
     vsMejor: (delta: string) => `${delta} vs best`,
     sinVueltasGrafica: 'No laps to show',
     leyendaGrafica: 'Solid line: lap · dotted: moving average (3)',
+    ejeVuelta: (n: number) => `lap ${n}`,
   },
 
   compartir: {

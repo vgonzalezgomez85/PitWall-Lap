@@ -641,6 +641,24 @@ const ca: Textos = {
     radioVisibleSub: 'Apaga-ho per tornar-la a amagar (caldrà la contrasenya un altre cop).',
   },
 
+  progreso: {
+    titulo: 'El meu progrés',
+    sub: 'Com millores en entrenaments i curses',
+    entrenos: 'Entrenaments per pista',
+    sinPistas: 'Posa la pista als teus stints d\'entrenament (en desar-los o amb «Edita les dades del cotxe») per veure aquí com millores a cadascuna.',
+    record: 'Rècord',
+    mejorMedia: 'Millor mitjana neta',
+    graficaMejor: 'Millor volta',
+    graficaMedia: 'Mitjana neta',
+    regularidad: 'Regularitat',
+    notaGrafica: 'Cada punt és un stint, del més antic al més recent. Mitjana neta: sense les voltes que passen de la millor de l\'stint en més d\'un 10 % (sortides, tocs). Regularitat (±): quant varien aquestes voltes; menys és millor.',
+    pocosDatos: 'Calen 2 stints amb almenys 3 voltes netes per dibuixar l\'evolució.',
+    carreras: 'Curses',
+    sinCarreras: 'Encara no hi ha curses a l\'historial.',
+    notaCarreras: 'La teva posició surt a les curses desades des d\'aquesta versió, i a les anteriors que tenen seguiment.',
+    mejorResultado: 'Millor resultat',
+  },
+
   copia: {
     seccion: 'Còpia de seguretat',
     texto: 'Desa en un fitxer els resultats, entrenaments, calendari i ajustos, per passar-los a un altre mòbil o tenir-los a recer.',
@@ -713,6 +731,7 @@ const ca: Textos = {
     vsMejor: (delta: string) => `${delta} vs millor`,
     sinVueltasGrafica: 'No hi ha voltes per mostrar',
     leyendaGrafica: 'Línia contínua: volta · puntejada: mitjana mòbil (3)',
+    ejeVuelta: (n: number) => `volta ${n}`,
   },
 
   compartir: {

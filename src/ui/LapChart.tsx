@@ -32,7 +32,16 @@ function movingAverage(laps: number[], win: number): number[] {
 }
 
 
-export default function LapChart({ series }: { series: ChartSeries[] }) {
+export default function LapChart({ series, ejeInicio, ejeFin, nota, mediaMovil = true }: {
+  series: ChartSeries[];
+  /** Texto bajo el primer y el último punto (por defecto, «vuelta 1» y «vuelta N»). */
+  ejeInicio?: string;
+  ejeFin?: string;
+  /** Nota bajo la leyenda (por defecto, la de vuelta y media móvil); null = ninguna. */
+  nota?: string | null;
+  /** Línea punteada con la media móvil de cada serie. */
+  mediaMovil?: boolean;
+}) {
   const [w, setW] = useState(0);
   const { t } = useIdioma();
 
@@ -88,7 +97,7 @@ export default function LapChart({ series }: { series: ChartSeries[] }) {
           </SvgText>
         ))}
 
-        {series.map((s, si) => (
+        {mediaMovil && series.map((s, si) => (
           <Polyline
             key={`ma${si}`}
             points={points(movingAverage(s.laps, MA_WINDOW))}
@@ -108,12 +117,12 @@ export default function LapChart({ series }: { series: ChartSeries[] }) {
         <SvgText
           x={PAD.left} y={H - 8} fontSize={10} fill="#6b7480"
         >
-          vuelta 1
+          {ejeInicio ?? t.ui.ejeVuelta(1)}
         </SvgText>
         <SvgText
           x={w - PAD.right} y={H - 8} fontSize={10} fill="#6b7480" textAnchor="end"
         >
-          vuelta {maxLaps}
+          {ejeFin ?? t.ui.ejeVuelta(maxLaps)}
         </SvgText>
       </Svg>
 
@@ -125,7 +134,7 @@ export default function LapChart({ series }: { series: ChartSeries[] }) {
           </View>
         ))}
       </View>
-      <Text style={styles.note}>{t.ui.leyendaGrafica}</Text>
+      {nota !== null && <Text style={styles.note}>{nota ?? t.ui.leyendaGrafica}</Text>}
     </View>
   );
 }

@@ -133,6 +133,18 @@ export default function HomeScreen({ navigation }: Props) {
         </View>
 
         <Pressable
+          onPress={() => navigation.push('Progreso')}
+          style={({ pressed }) => [styles.ajustes, pressed && styles.pulsada]}
+        >
+          <Text style={styles.ajustesIcono}>📈</Text>
+          <View style={styles.ajustesTextos}>
+            <Text style={styles.ajustesTitulo}>{t.progreso.titulo}</Text>
+            <Text style={styles.ajustesSub} numberOfLines={1}>{t.progreso.sub}</Text>
+          </View>
+          <Text style={styles.ajustesChevron}>›</Text>
+        </Pressable>
+
+        <Pressable
           onPress={() => navigation.push('Ajustes')}
           style={({ pressed }) => [styles.ajustes, pressed && styles.pulsada]}
         >

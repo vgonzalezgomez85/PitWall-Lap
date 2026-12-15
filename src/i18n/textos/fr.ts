@@ -641,6 +641,24 @@ const fr: Textos = {
     radioVisibleSub: 'Désactive-le pour la masquer à nouveau (le mot de passe sera de nouveau nécessaire).',
   },
 
+  progreso: {
+    titulo: 'Ma progression',
+    sub: 'Comment tu progresses en essais et en course',
+    entrenos: 'Essais par piste',
+    sinPistas: 'Ajoute la piste à tes relais d\'essai (en les enregistrant ou avec « Modifier les données de la voiture ») pour voir ici comment tu progresses sur chacune.',
+    record: 'Record',
+    mejorMedia: 'Meilleure moyenne propre',
+    graficaMejor: 'Meilleur tour',
+    graficaMedia: 'Moyenne propre',
+    regularidad: 'Régularité',
+    notaGrafica: 'Chaque point est un relais, du plus ancien au plus récent. Moyenne propre : sans les tours plus lents de plus de 10 % que le meilleur du relais (sorties, touchettes). Régularité (±) : combien ces tours varient ; moins c\'est mieux.',
+    pocosDatos: 'Il faut 2 relais avec au moins 3 tours propres pour tracer l\'évolution.',
+    carreras: 'Courses',
+    sinCarreras: 'Pas encore de courses dans l\'historique.',
+    notaCarreras: 'Ta position apparaît dans les courses enregistrées depuis cette version, et dans les précédentes avec suivi.',
+    mejorResultado: 'Meilleur résultat',
+  },
+
   copia: {
     seccion: 'Sauvegarde',
     texto: 'Enregistre dans un fichier tes résultats, entraînements, calendrier et réglages, pour les passer sur un autre téléphone ou les garder à l\'abri.',
@@ -713,6 +731,7 @@ const fr: Textos = {
     vsMejor: (delta: string) => `${delta} vs meilleur`,
     sinVueltasGrafica: 'Aucun tour à afficher',
     leyendaGrafica: 'Ligne pleine : tour · pointillée : moyenne mobile (3)',
+    ejeVuelta: (n: number) => `tour ${n}`,
   },
 
   compartir: {

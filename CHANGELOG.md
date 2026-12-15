@@ -18,6 +18,17 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.9.0] — 2026-12-14
+
+### Añadido
+- **Mi progreso.** Nueva pantalla en el menú principal (📈), con lo que ya está en el móvil:
+  - **Entrenos por pista**: se elige la pista y salen el **récord** (mejor vuelta, con su fecha y setup) y la **mejor media limpia**, una **gráfica** con la mejor vuelta y la media limpia de cada stint, del más antiguo al más reciente, y la lista de stints con su **regularidad** (±, cuánto varían las vueltas; menos es mejor). La media limpia y la regularidad no cuentan las vueltas que pasan de la mejor del stint en más de un 10 % (salidas, toques). Hace falta ponerle la pista a los stints (2.6.0).
+  - **Carreras**: cada carrera del histórico con **tu posición** (P3 / 12), mejor vuelta y media, y tu mejor resultado.
+- **El histórico guarda quién eras.** Al terminar una carrera se guarda con ella el piloto o equipo que tenías elegido, para saber tu posición. En las guardadas antes se saca del seguimiento, si lo tienen.
+
+### Corregido
+- La gráfica de vueltas ponía «vuelta 1 … vuelta N» en castellano en todos los idiomas. Ahora sale en el idioma de la app.
+
 ## [2.8.0] — 2026-12-14
 
 ### Añadido

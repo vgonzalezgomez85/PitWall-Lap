@@ -641,6 +641,24 @@ const pt: Textos = {
     radioVisibleSub: 'Desliga para a voltar a esconder (será precisa a palavra-passe outra vez).',
   },
 
+  progreso: {
+    titulo: 'O meu progresso',
+    sub: 'Como melhoras nos treinos e nas corridas',
+    entrenos: 'Treinos por pista',
+    sinPistas: 'Põe a pista nos teus stints de treino (ao guardá-los ou com «Editar dados do carro») para veres aqui como melhoras em cada uma.',
+    record: 'Recorde',
+    mejorMedia: 'Melhor média limpa',
+    graficaMejor: 'Melhor volta',
+    graficaMedia: 'Média limpa',
+    regularidad: 'Regularidade',
+    notaGrafica: 'Cada ponto é um stint, do mais antigo ao mais recente. Média limpa: sem as voltas mais de 10 % mais lentas que a melhor do stint (saídas, toques). Regularidade (±): quanto variam essas voltas; menos é melhor.',
+    pocosDatos: 'São precisos 2 stints com pelo menos 3 voltas limpas para desenhar a evolução.',
+    carreras: 'Corridas',
+    sinCarreras: 'Ainda não há corridas no histórico.',
+    notaCarreras: 'A tua posição aparece nas corridas guardadas a partir desta versão, e nas anteriores com acompanhamento.',
+    mejorResultado: 'Melhor resultado',
+  },
+
   copia: {
     seccion: 'Cópia de segurança',
     texto: 'Guarda num ficheiro os teus resultados, treinos, calendário e definições, para os passar para outro telemóvel ou tê-los em segurança.',
@@ -713,6 +731,7 @@ const pt: Textos = {
     vsMejor: (delta: string) => `${delta} vs melhor`,
     sinVueltasGrafica: 'Sem voltas para mostrar',
     leyendaGrafica: 'Linha cheia: volta · tracejada: média móvel (3)',
+    ejeVuelta: (n: number) => `volta ${n}`,
   },
 
   compartir: {
