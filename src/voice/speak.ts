@@ -8,6 +8,7 @@ import * as Bg from '../../modules/backgroundtts';
 import { textosDe, type TextosVoz } from '../i18n';
 import { VOZ_RESERVA } from '../i18n/idiomas';
 import { notificarLocucion } from './locucion';
+import { centesimas, fmtTiempo } from '../ui/formatoTiempo';
 
 const RATE = 0.5;
 
@@ -97,18 +98,16 @@ export function shutUp(): void {
 
 // ── Helpers de formato ───────────────────────────────────────────────────
 
+/** Para pantalla: el mismo formato que el resto de la app (centésimas truncadas). */
 export function fmtTime(ms: number | null): string {
-  if (ms == null) return '—';
-  const totalCs = Math.round(ms / 10);
-  const s = Math.floor(totalCs / 100);
-  const cs = totalCs % 100;
-  return `${s}.${String(cs).padStart(2, '0')}`;
+  return fmtTiempo(ms);
 }
 
 export function speakTime(ms: number | null, voz: TextosVoz = textosDe('es').voz): string {
   if (ms == null) return voz.sinTiempo;
   // Centésimas truncadas (no redondeadas): 8739ms → "8 con 73", no "8 con 74".
-  const totalCs = Math.floor(ms / 10);
+  // Las mismas que en pantalla (`formatoTiempo.ts`), que copia este corte.
+  const totalCs = centesimas(ms);
   const s = Math.floor(totalCs / 100);
   const cs = totalCs % 100;
   // Solo "12 45" — sin "con", se hace pesado al oírlo a cada vuelta. Las

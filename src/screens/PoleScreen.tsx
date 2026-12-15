@@ -26,14 +26,10 @@ import BackButton from '../ui/BackButton';
 import type { PoleEntry, PoleSnapshot } from '../data/types';
 import type { RootStackParamList } from '../navigation';
 import { colors } from '../ui/theme';
+import { fmtTiempo as fmtLap } from '../ui/formatoTiempo';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Pole'>;
 
-function fmtLap(ms: number | null): string {
-  if (ms == null) return '—';
-  const cs = Math.round(ms / 10);
-  return `${Math.floor(cs / 100)}.${String(cs % 100).padStart(2, '0')}`;
-}
 
 function fmtRemaining(ms: number | null): string {
   if (ms == null) return '—';

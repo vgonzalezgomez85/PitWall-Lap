@@ -30,18 +30,12 @@ import BackButton from '../ui/BackButton';
 import EtiquetaAyuda from '../ui/EtiquetaAyuda';
 import type { RootStackParamList } from '../navigation';
 import { colors } from '../ui/theme';
+import { fmtTiempo as fmt } from '../ui/formatoTiempo';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Tracking'>;
 
 const REFRESH_MS = 60_000;
 
-function fmt(ms: number | null): string {
-  if (ms == null) return '—';
-  const totalCs = Math.round(ms / 10);
-  const s = Math.floor(totalCs / 100);
-  const cs = totalCs % 100;
-  return `${s}.${String(cs).padStart(2, '0')}`;
-}
 
 type Status = 'loading' | 'ok' | 'unavailable' | 'error';
 

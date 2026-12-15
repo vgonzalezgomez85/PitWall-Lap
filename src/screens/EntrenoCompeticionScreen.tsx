@@ -14,14 +14,10 @@ import BackButton from '../ui/BackButton';
 import Section from '../ui/Section';
 import { colors, radius, spacing } from '../ui/theme';
 import type { RootStackParamList } from '../navigation';
+import { fmtTiempo as fmt } from '../ui/formatoTiempo';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EntrenoCompeticion'>;
 
-function fmt(ms: number | null): string {
-  if (ms == null) return '—';
-  const cs = Math.round(ms / 10);
-  return `${Math.floor(cs / 100)}.${String(cs % 100).padStart(2, '0')}`;
-}
 
 export default function EntrenoCompeticionScreen({ navigation, route }: Props) {
   const { id } = route.params;

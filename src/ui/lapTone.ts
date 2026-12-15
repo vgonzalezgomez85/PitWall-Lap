@@ -3,6 +3,7 @@
 // ámbar = claramente más lenta. Lógica pura (sin React) para poder testearla.
 
 import { textosDe, type Textos } from '../i18n';
+import { fmtDiferencia } from './formatoTiempo';
 
 export type LapTone = 'best' | 'good' | 'slow' | 'neutral';
 
@@ -16,14 +17,6 @@ export function lapTone(lastMs: number | null, bestMs: number | null): LapTone {
   return 'slow';
 }
 
-/** Diferencia con signo en segundos y centésimas: "+0.23", "−0.05", "0.00". */
-export function fmtDelta(ms: number): string {
-  const cs = Math.round(Math.abs(ms) / 10);
-  const txt = `${Math.floor(cs / 100)}.${String(cs % 100).padStart(2, '0')}`;
-  if (cs === 0) return txt;
-  return (ms > 0 ? '+' : '−') + txt;
-}
-
 /** Texto bajo la última vuelta: "Mejor vuelta" o el delta frente a la mejor. */
 export function lapDeltaLabel(
   lastMs: number | null,
@@ -33,5 +26,5 @@ export function lapDeltaLabel(
   const tone = lapTone(lastMs, bestMs);
   if (tone === 'neutral' || lastMs == null || bestMs == null) return null;
   if (tone === 'best') return ui.mejorVuelta;
-  return ui.vsMejor(fmtDelta(lastMs - bestMs));
+  return ui.vsMejor(fmtDiferencia(lastMs, bestMs));
 }

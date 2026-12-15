@@ -19,16 +19,10 @@ import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
 import type { RootStackParamList } from '../navigation';
 import { colors } from '../ui/theme';
+import { fmtTiempo as fmtMs } from '../ui/formatoTiempo';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'HistoryDetail'>;
 
-function fmtMs(ms: number | null): string {
-  if (ms == null) return '—';
-  const totalCs = Math.round(ms / 10);
-  const s = Math.floor(totalCs / 100);
-  const cs = totalCs % 100;
-  return `${s}.${String(cs).padStart(2, '0')}`;
-}
 
 function formatDate(iso: string | null | undefined, locale: string): string {
   if (!iso) return '';

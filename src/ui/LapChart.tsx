@@ -11,6 +11,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Line, Polyline, Text as SvgText } from 'react-native-svg';
 
 import { useIdioma } from '../i18n/IdiomaContext';
+import { fmtTiempo as fmt } from './formatoTiempo';
 
 export interface ChartSeries {
   label: string;
@@ -30,10 +31,6 @@ function movingAverage(laps: number[], win: number): number[] {
   });
 }
 
-function fmt(ms: number): string {
-  const cs = Math.round(ms / 10);
-  return `${Math.floor(cs / 100)}.${String(cs % 100).padStart(2, '0')}`;
-}
 
 export default function LapChart({ series }: { series: ChartSeries[] }) {
   const [w, setW] = useState(0);

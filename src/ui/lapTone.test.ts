@@ -1,4 +1,4 @@
-import { fmtDelta, lapDeltaLabel, lapTone } from './lapTone';
+import { lapDeltaLabel, lapTone } from './lapTone';
 
 describe('lapTone', () => {
   it('sin datos es neutral', () => {
@@ -18,19 +18,15 @@ describe('lapTone', () => {
   });
 });
 
-describe('fmtDelta', () => {
-  it('formatea con signo y centésimas', () => {
-    expect(fmtDelta(230)).toBe('+0.23');
-    expect(fmtDelta(-50)).toBe('−0.05');
-    expect(fmtDelta(1234)).toBe('+1.23');
-    expect(fmtDelta(4)).toBe('0.00');
-  });
-});
-
 describe('lapDeltaLabel', () => {
   it('indica la mejor vuelta o el delta', () => {
     expect(lapDeltaLabel(5000, 5000)).toBe('Mejor vuelta');
     expect(lapDeltaLabel(5230, 5000)).toBe('+0.23 vs mejor');
     expect(lapDeltaLabel(null, 5000)).toBeNull();
+  });
+
+  it('la diferencia cuadra con los tiempos que se ven (truncados)', () => {
+    // 7.81 frente a 7.80 en pantalla: +0.01, aunque en ms sean 0,018 s.
+    expect(lapDeltaLabel(7819, 7801)).toBe('+0.01 vs mejor');
   });
 });

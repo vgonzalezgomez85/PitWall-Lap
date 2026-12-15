@@ -16,14 +16,10 @@ import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
 import type { RootStackParamList } from '../navigation';
 import { colors } from '../ui/theme';
+import { fmtTiempo as fmt } from '../ui/formatoTiempo';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Training'>;
 
-function fmt(ms: number | null): string {
-  if (ms == null) return '—';
-  const cs = Math.round(ms / 10);
-  return `${Math.floor(cs / 100)}.${String(cs % 100).padStart(2, '0')}`;
-}
 
 function formatDate(iso: string, locale: string): string {
   const d = new Date(iso);

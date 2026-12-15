@@ -43,17 +43,11 @@ import { locutaAvisosDeClasificacion } from '../voice/avisos';
 import { lapDeltaLabel, lapTone, type LapTone } from '../ui/lapTone';
 import { colors, radius, spacing, type } from '../ui/theme';
 import type { RootStackParamList } from '../navigation';
+import { fmtTiempo as fmt } from '../ui/formatoTiempo';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MyTurn'>;
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-function fmt(ms: number | null): string {
-  if (ms == null) return '—';
-  const totalCs = Math.round(ms / 10);
-  const s = Math.floor(totalCs / 100);
-  const cs = totalCs % 100;
-  return `${s}.${String(cs).padStart(2, '0')}`;
-}
 
 // Gap en vueltas para mostrar en pantalla. 0 = mismo número de vueltas.
 function fmtGapLaps(laps: number | null, t: Textos): string {

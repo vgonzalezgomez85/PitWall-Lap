@@ -18,6 +18,11 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.6.1] — 2026-12-14
+
+### Corregido
+- **Los tiempos en pantalla salían redondeados, no los reales.** Una vuelta de 7,816 s se veía «7.82», cuando el cronómetro marca 7,81 y la voz dice «7 81». Ahora todas las pantallas cortan las centésimas como el cronómetro: Mi turno, pole, seguimiento, Radio, histórico, entrenamientos (lista, detalle, tabla vuelta a vuelta y gráfica) y entrenos de competición. Las diferencias («+0.23 vs mejor») se calculan con los tiempos tal como se ven, así que siempre cuadran con ellos. Hay un único formato para toda la app (`ui/formatoTiempo.ts`), que usa también la voz.
+
 ## [2.6.0] — 2026-12-14
 
 ### Añadido
