@@ -170,6 +170,7 @@ export default function StintDetailScreen({ route, navigation }: Props) {
         <>
           {/* Datos del coche */}
           <Text style={styles.section}>{t.stint.datosCoche}</Text>
+          <SetupRow label={t.coche.pista} value={main.setup.track} />
           <SetupRow label={t.coche.modelo} value={main.setup.carModel} />
           <SetupRow label={t.coche.motor} value={main.setup.motor} />
           <SetupRow label={t.coche.neumatico} value={main.setup.tire} />
@@ -235,8 +236,11 @@ export default function StintDetailScreen({ route, navigation }: Props) {
       <Modal visible={editing} transparent animationType="fade"
         onRequestClose={() => setEditing(false)}>
         <View style={styles.modalBackdrop}>
+          <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled">
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>{t.stint.datosCoche}</Text>
+            <SetupField label={t.coche.pista} value={setup.track}
+              onChange={v => setSetup(s => ({ ...s, track: v }))} />
             <SetupField label={t.coche.modeloCoche} value={setup.carModel}
               onChange={v => setSetup(s => ({ ...s, carModel: v }))} />
             <SetupField label={t.coche.motor} value={setup.motor}
@@ -260,6 +264,7 @@ export default function StintDetailScreen({ route, navigation }: Props) {
               </Pressable>
             </View>
           </View>
+          </ScrollView>
         </View>
       </Modal>
     </ScrollView>
@@ -356,6 +361,7 @@ const styles = StyleSheet.create({
     flex: 1, backgroundColor: 'rgba(0,0,0,0.7)',
     justifyContent: 'center', padding: 24,
   },
+  modalScroll: { flexGrow: 1, justifyContent: 'center' },
   modalCard: { backgroundColor: '#141923', borderRadius: 12, padding: 20 },
   modalTitle: { color: colors.text, fontSize: 20, fontWeight: '800' },
   modalBtns: { flexDirection: 'row', gap: 12, marginTop: 20 },

@@ -1,14 +1,17 @@
 // Listado de stints de entrenamiento guardados localmente.
 //
 // Permite abrir un stint para ver su gráfica, o seleccionar varios y
-// compararlos superpuestos en una sola gráfica.
+// compararlos superpuestos en una sola gráfica. Se filtra por pista y, con una
+// pista elegida, arriba salen los setups que mejor han ido en ella.
 
 import { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+import { pistasDe, rankingSetups, stintsDePista } from '../data/setupsPista';
 import { listStints, stintSetupLabel, type StintMeta } from '../data/trainingStore';
+import Chip from '../ui/Chip';
 import { useIdioma } from '../i18n/IdiomaContext';
 import BackButton from '../ui/BackButton';
 import type { RootStackParamList } from '../navigation';
@@ -34,7 +37,15 @@ export default function TrainingScreen({ navigation }: Props) {
   const [stints, setStints] = useState<StintMeta[] | null>(null);
   const [compareMode, setCompareMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
+  /** Pista elegida en el filtro (null = todas). */
+  const [pista, setPista] = useState<string | null>(null);
   const { t, locale } = useIdioma();
+
+  const pistas = stints ? pistasDe(stints) : [];
+  // Si la pista elegida ya no existe (se borró su último stint), se vuelve a todas.
+  const pistaActiva = pista != null && pistas.includes(pista) ? pista : null;
+  const visibles = stints ? stintsDePista(stints, pistaActiva) : [];
+  const ranking = pistaActiva != null && stints ? rankingSetups(stints, pistaActiva).slice(0, 3) : [];
 
   useFocusEffect(
     useCallback(() => {
@@ -89,9 +100,44 @@ export default function TrainingScreen({ navigation }: Props) {
             <Text style={styles.hint}>{t.entrenos.selecciona(selected.length)}</Text>
           )}
           <FlatList
-            data={stints}
+            data={visibles}
             keyExtractor={s => s.id}
             contentContainerStyle={{ paddingVertical: 12 }}
+            ListHeaderComponent={pistas.length > 0 ? (
+              <View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pistas}>
+                  <Chip label={t.entrenos.todas} active={pistaActiva == null} onPress={() => setPista(null)} />
+                  {pistas.map(p => (
+                    <Chip key={p} label={p} active={pistaActiva === p} onPress={() => setPista(p)} />
+                  ))}
+                </ScrollView>
+                {pistaActiva != null && (
+                  <View style={styles.ranking}>
+                    <Text style={styles.rankingTitulo}>{t.entrenos.mejoresSetups(pistaActiva)}</Text>
+                    {ranking.length === 0 ? (
+                      <Text style={styles.rankingNota}>{t.entrenos.sinSetups}</Text>
+                    ) : (
+                      <>
+                        {ranking.map((g, i) => (
+                          <View key={i} style={styles.rankingFila}>
+                            <Text style={styles.rankingPuesto}>{i + 1}</Text>
+                            <View style={{ flex: 1 }}>
+                              <Text style={styles.rankingSetup}>{stintSetupLabel(g.setup)}</Text>
+                              <Text style={styles.rowStats}>
+                                {t.comun.mejor(fmt(g.mejorMs))}
+                                {g.mejorMediaMs != null && ` · ${t.comun.media(fmt(g.mejorMediaMs))}`}
+                                {' · '}{t.entrenos.nStints(g.stints)}
+                              </Text>
+                            </View>
+                          </View>
+                        ))}
+                        <Text style={styles.rankingNota}>{t.entrenos.notaSetups}</Text>
+                      </>
+                    )}
+                  </View>
+                )}
+              </View>
+            ) : null}
             renderItem={({ item }) => {
               const isSel = selected.includes(item.id);
               const label = stintSetupLabel(item.setup);
@@ -106,6 +152,7 @@ export default function TrainingScreen({ navigation }: Props) {
                     </Text>
                     <Text style={styles.rowMeta}>
                       {formatDate(item.savedAt, locale)}
+                      {pistaActiva == null && item.setup.track?.trim() ? ` · ${item.setup.track.trim()}` : ''}
                       {item.lane != null && ` · ${t.comun.carrilMin(item.lane)}`}
                       {' · '}{t.comun.vueltas(item.lapCount)}
                     </Text>
@@ -165,6 +212,16 @@ const styles = StyleSheet.create({
   },
   checkOn: { backgroundColor: colors.accentFill, borderColor: colors.accent },
   checkMark: { color: colors.onAccent, fontSize: 15, fontWeight: '800' },
+  pistas: { gap: 8, paddingBottom: 8 },
+  ranking: {
+    backgroundColor: '#141923', borderRadius: 8, padding: 16, marginTop: 6, marginBottom: 6,
+    borderWidth: 1, borderColor: colors.borderSoft,
+  },
+  rankingTitulo: { color: colors.text, fontSize: 16, fontWeight: '700', marginBottom: 6 },
+  rankingFila: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 8 },
+  rankingPuesto: { color: colors.accent, fontSize: 18, fontWeight: '800', width: 18 },
+  rankingSetup: { color: '#fff', fontSize: 15, fontWeight: '600' },
+  rankingNota: { color: '#9aa3ad', fontSize: 12, marginTop: 10, lineHeight: 17 },
   compareBtn: {
     backgroundColor: colors.accentFill, paddingVertical: 14, borderRadius: 10,
     alignItems: 'center', marginBottom: 8,

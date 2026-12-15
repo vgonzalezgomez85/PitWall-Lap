@@ -42,6 +42,7 @@ const nl: Textos = {
     llanta: 'Velg',
     corona: 'Kroonwiel',
     pinon: 'Pignon',
+    pista: 'Baan',
   },
 
   inicio: {
@@ -155,6 +156,7 @@ const nl: Textos = {
     entrenoGo: '▶  Training GO',
     guardarStint: 'Stint opslaan',
     guardarStintSub: (n: number) => `${plural(n, 'ronde', 'ronden')} · autogegevens (optioneel)`,
+    copiarUltimo: 'Setup van laatste stint kopiëren',
     descartar: 'Weggooien',
     vozOn: 'Stem AAN',
     vozOff: 'Stem UIT',
@@ -312,6 +314,11 @@ const nl: Textos = {
     selecciona: (n: number) => `Selecteer 2-4 stints om te vergelijken (${n} gekozen)`,
     stintDe: (fecha: string) => `Stint ${fecha}`,
     compararN: (n: number) => `${n} stints vergelijken`,
+    todas: 'Alle',
+    mejoresSetups: (pista: string) => `Beste setups op ${pista}`,
+    nStints: (n: number) => (n === 1 ? '1 stint' : `${n} stints`),
+    sinSetups: 'Nog geen stints met autogegevens op deze baan.',
+    notaSetups: 'Gesorteerd op beste ronde. Gemiddelde: het beste van de stints van 5 ronden of meer.',
   },
 
   stint: {

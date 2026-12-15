@@ -42,6 +42,7 @@ const ca: Textos = {
     llanta: 'Llanta',
     corona: 'Corona',
     pinon: 'Pinyó',
+    pista: 'Pista',
   },
 
   inicio: {
@@ -155,6 +156,7 @@ const ca: Textos = {
     entrenoGo: '▶  Entrenament GO',
     guardarStint: 'Desa l\'stint',
     guardarStintSub: (n: number) => `${plural(n, 'volta', 'voltes')} · dades del cotxe (opcionals)`,
+    copiarUltimo: 'Copia el setup de l\'últim stint',
     descartar: 'Descarta',
     vozOn: 'Veu ON',
     vozOff: 'Veu OFF',
@@ -312,6 +314,11 @@ const ca: Textos = {
     selecciona: (n: number) => `Selecciona 2-4 stints per comparar (${n} triats)`,
     stintDe: (fecha: string) => `Stint ${fecha}`,
     compararN: (n: number) => `Compara ${n} stints`,
+    todas: 'Totes',
+    mejoresSetups: (pista: string) => `Millors setups a ${pista}`,
+    nStints: (n: number) => (n === 1 ? '1 stint' : `${n} stints`),
+    sinSetups: 'Encara no hi ha stints amb dades del cotxe en aquesta pista.',
+    notaSetups: 'Ordenats per millor volta. Mitjana: la millor dels seus stints de 5 voltes o més.',
   },
 
   stint: {

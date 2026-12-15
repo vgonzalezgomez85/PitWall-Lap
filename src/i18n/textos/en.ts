@@ -42,6 +42,7 @@ const en: Textos = {
     llanta: 'Rim',
     corona: 'Spur gear',
     pinon: 'Pinion',
+    pista: 'Track',
   },
 
   inicio: {
@@ -155,6 +156,7 @@ const en: Textos = {
     entrenoGo: '▶  Practice GO',
     guardarStint: 'Save stint',
     guardarStintSub: (n: number) => `${plural(n, 'lap', 'laps')} · car details (optional)`,
+    copiarUltimo: 'Copy setup from last stint',
     descartar: 'Discard',
     vozOn: 'Voice ON',
     vozOff: 'Voice OFF',
@@ -312,6 +314,11 @@ const en: Textos = {
     selecciona: (n: number) => `Select 2-4 stints to compare (${n} selected)`,
     stintDe: (fecha: string) => `Stint ${fecha}`,
     compararN: (n: number) => `Compare ${n} stints`,
+    todas: 'All',
+    mejoresSetups: (pista: string) => `Best setups at ${pista}`,
+    nStints: (n: number) => (n === 1 ? '1 stint' : `${n} stints`),
+    sinSetups: 'No stints with car details at this track yet.',
+    notaSetups: 'Sorted by best lap. Average: the best of its stints of 5 laps or more.',
   },
 
   stint: {

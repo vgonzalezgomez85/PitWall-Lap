@@ -42,6 +42,7 @@ const fr: Textos = {
     llanta: 'Jante',
     corona: 'Couronne',
     pinon: 'Pignon',
+    pista: 'Piste',
   },
 
   inicio: {
@@ -155,6 +156,7 @@ const fr: Textos = {
     entrenoGo: '▶  Entraînement GO',
     guardarStint: 'Enregistrer le relais',
     guardarStintSub: (n: number) => `${plural(n, 'tour', 'tours')} · données de la voiture (facultatives)`,
+    copiarUltimo: 'Copier le réglage du dernier relais',
     descartar: 'Ignorer',
     vozOn: 'Voix ON',
     vozOff: 'Voix OFF',
@@ -312,6 +314,11 @@ const fr: Textos = {
     selecciona: (n: number) => `Sélectionne 2 à 4 relais à comparer (${n} choisis)`,
     stintDe: (fecha: string) => `Relais ${fecha}`,
     compararN: (n: number) => `Comparer ${n} relais`,
+    todas: 'Toutes',
+    mejoresSetups: (pista: string) => `Meilleurs réglages à ${pista}`,
+    nStints: (n: number) => `${n} relais`,
+    sinSetups: 'Pas encore de relais avec les données de la voiture sur cette piste.',
+    notaSetups: 'Triés par meilleur tour. Moyenne : la meilleure de ses relais de 5 tours ou plus.',
   },
 
   stint: {

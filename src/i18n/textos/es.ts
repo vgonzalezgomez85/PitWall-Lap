@@ -41,6 +41,7 @@ const es = {
     llanta: 'Llanta',
     corona: 'Corona',
     pinon: 'Piñón',
+    pista: 'Pista',
   },
 
   inicio: {
@@ -154,6 +155,7 @@ const es = {
     entrenoGo: '▶  Entreno GO',
     guardarStint: 'Guardar stint',
     guardarStintSub: (n: number) => `${plural(n, 'vuelta', 'vueltas')} · datos del coche (opcionales)`,
+    copiarUltimo: 'Copiar setup del último stint',
     descartar: 'Descartar',
     vozOn: 'Voz ON',
     vozOff: 'Voz OFF',
@@ -311,6 +313,11 @@ const es = {
     selecciona: (n: number) => `Selecciona 2-4 stints para comparar (${n} elegidos)`,
     stintDe: (fecha: string) => `Stint ${fecha}`,
     compararN: (n: number) => `Comparar ${n} stints`,
+    todas: 'Todas',
+    mejoresSetups: (pista: string) => `Mejores setups en ${pista}`,
+    nStints: (n: number) => (n === 1 ? '1 stint' : `${n} stints`),
+    sinSetups: 'Aún no hay stints con datos del coche en esta pista.',
+    notaSetups: 'Ordenados por mejor vuelta. Media: la mejor de sus stints de 5 vueltas o más.',
   },
 
   stint: {

@@ -18,6 +18,16 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.6.0] — 2026-12-14
+
+### Añadido
+- **Entrenamientos por pista.** Cada stint guarda ahora la **pista** donde se corrió, con los datos del coche: se escribe al guardar el stint y se cambia con **Editar datos del coche**. Al guardar, la pista viene propuesta con la del último stint. Los stints de antes no tienen pista: se le puede poner editándolos.
+- **Copiar setup del último stint.** Al guardar un stint, un botón rellena los datos del coche con los del último stint de esa pista (o del último de todos, si en esa pista aún no hay ninguno).
+- **Filtro por pista y mejores setups.** En **Entrenamientos**, arriba salen las pistas: al elegir una se ven solo sus stints y los **3 setups que mejor han ido en ella**, por mejor vuelta y, a igualdad, por mejor media (de los stints de 5 vueltas o más). Los stints con los mismos datos del coche cuentan como el mismo setup, aunque cambien mayúsculas o espacios.
+
+### Mejorado
+- La ventana de datos del coche (al guardar y al editar un stint) se puede desplazar: con el teclado abierto ya no se sale de la pantalla en móviles pequeños.
+
 ## [2.5.0] — 2026-12-14
 
 ### Añadido

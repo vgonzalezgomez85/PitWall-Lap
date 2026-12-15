@@ -44,6 +44,7 @@ const eu: Textos = {
     llanta: 'Llanta',
     corona: 'Koroa',
     pinon: 'Pinoia',
+    pista: 'Pista',
   },
 
   inicio: {
@@ -157,6 +158,7 @@ const eu: Textos = {
     entrenoGo: '▶  Entrenamendua GO',
     guardarStint: 'Gorde stinta',
     guardarStintSub: (n: number) => `${itzuli(n)} · autoaren datuak (aukerakoak)`,
+    copiarUltimo: 'Kopiatu azken stintaren setupa',
     descartar: 'Baztertu',
     vozOn: 'Ahotsa ON',
     vozOff: 'Ahotsa OFF',
@@ -314,6 +316,11 @@ const eu: Textos = {
     selecciona: (n: number) => `Hautatu 2-4 stint konparatzeko (${n} hautatuta)`,
     stintDe: (fecha: string) => `Stinta ${fecha}`,
     compararN: (n: number) => `Konparatu ${n} stint`,
+    todas: 'Denak',
+    mejoresSetups: (pista: string) => `Setup onenak: ${pista}`,
+    nStints: (n: number) => `${n} stint`,
+    sinSetups: 'Oraindik ez dago autoaren datuak dituen stintik pista honetan.',
+    notaSetups: 'Itzuli onenaren arabera ordenatuta. Batez bestekoa: 5 itzuli edo gehiagoko stinten onena.',
   },
 
   stint: {

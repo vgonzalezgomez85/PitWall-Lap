@@ -21,7 +21,8 @@ import { useDataSource } from '../data/sourceContext';
 import { estimarVueltasManga, partesEstimacion } from '../data/estimacionManga';
 import { useMangaDurationMin } from '../data/infolapSettings';
 import { useStintRecorder } from '../data/useStintRecorder';
-import { saveStint, type StintSetup } from '../data/trainingStore';
+import { listStints, saveStint, type StintMeta, type StintSetup } from '../data/trainingStore';
+import { setupDelCoche, ultimoStint } from '../data/setupsPista';
 import { useVoice } from '../voice/useVoice';
 import { useTireStrategy } from '../strategy/useTireStrategy';
 import type { VoiceSettings } from '../voice/settings';
@@ -119,6 +120,8 @@ export default function MyTurnScreen(_props: Props) {
   const recorder = useStintRecorder();
   const [pending, setPending] = useState<number[] | null>(null);
   const [setup, setSetup] = useState<StintSetup>({});
+  /** Los stints ya guardados, para rellenar la pista y copiar el último setup. */
+  const [guardados, setGuardados] = useState<StintMeta[]>([]);
 
   const recLaps = recorder.laps;
   const recBest = recLaps.length ? Math.min(...recLaps) : null;
@@ -133,7 +136,20 @@ export default function MyTurnScreen(_props: Props) {
       return;
     }
     setSetup({});
+    setGuardados([]);
     setPending(laps);
+    // Normalmente se entrena en la misma pista que la última vez: se propone.
+    void listStints().then(lista => {
+      setGuardados(lista);
+      const pista = ultimoStint(lista)?.setup.track;
+      if (pista) setSetup(s => (s.track == null ? { ...s, track: pista } : s));
+    });
+  }
+
+  /** Copia el setup del coche del último stint (de esta pista, si la tiene). */
+  function copiarUltimoSetup() {
+    const ultimo = ultimoStint(guardados, setup.track);
+    if (ultimo) setSetup(s => ({ ...setupDelCoche(ultimo.setup), track: s.track ?? ultimo.setup.track }));
   }
 
   async function confirmSave() {
@@ -417,9 +433,21 @@ export default function MyTurnScreen(_props: Props) {
         onRequestClose={() => setPending(null)}
       >
         <View style={styles.modalBackdrop}>
+          {/* Desplazable: con siete campos y el teclado abierto no cabe en un móvil pequeño. */}
+          <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled">
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>{t.turno.guardarStint}</Text>
             <Text style={styles.modalSub}>{t.turno.guardarStintSub(pending?.length ?? 0)}</Text>
+            <SetupField
+              label={t.coche.pista}
+              value={setup.track}
+              onChange={v => setSetup(s => ({ ...s, track: v }))}
+            />
+            {guardados.length > 0 && (
+              <Pressable onPress={copiarUltimoSetup} style={styles.copiarBtn} hitSlop={8}>
+                <Text style={styles.copiarTexto}>⧉ {t.turno.copiarUltimo}</Text>
+              </Pressable>
+            )}
             <SetupField
               label={t.coche.modeloCoche}
               value={setup.carModel}
@@ -455,6 +483,7 @@ export default function MyTurnScreen(_props: Props) {
               <Button label={t.comun.guardar} onPress={confirmSave} style={styles.flex} />
             </View>
           </View>
+          </ScrollView>
         </View>
       </Modal>
 
@@ -710,9 +739,12 @@ const styles = StyleSheet.create({
     flex: 1, backgroundColor: 'rgba(0,0,0,0.7)',
     justifyContent: 'center', padding: 24,
   },
+  modalScroll: { flexGrow: 1, justifyContent: 'center' },
   modalCard: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.xl },
   modalTitle: { color: colors.text, fontSize: 20, fontWeight: '800' },
   modalSub: { color: colors.textMuted, fontSize: 13, marginTop: 4 },
+  copiarBtn: { marginTop: spacing.md, alignSelf: 'flex-start' },
+  copiarTexto: { color: colors.accent, fontSize: 14, fontWeight: '600' },
   input: {
     marginTop: 4, backgroundColor: colors.bg, borderRadius: radius.sm,
     borderWidth: 1, borderColor: colors.border,

@@ -12,6 +12,7 @@ const ENTRY_KEY = (id: string) => `@pitwall/training/entry/${id}`;
 
 /** Datos opcionales del coche/setup para poder comparar stints. */
 export interface StintSetup {
+  track?: string;      // pista (circuito) donde se corrió; no es del coche, pero se edita con él
   carModel?: string;   // modelo de coche
   motor?: string;      // motor
   tire?: string;       // neumático
@@ -124,7 +125,8 @@ export async function deleteStint(id: string): Promise<void> {
   }
 }
 
-/** Etiqueta corta legible a partir del setup (para listas y leyendas). */
+/** Etiqueta corta legible a partir del setup (para listas y leyendas). Sin la
+ *  pista: es el coche; la pista se enseña aparte. */
 export function stintSetupLabel(setup: StintSetup): string {
   const parts = [
     setup.carModel, setup.motor, setup.tire, setup.rim, setup.crown, setup.pinion,

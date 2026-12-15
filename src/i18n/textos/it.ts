@@ -42,6 +42,7 @@ const it: Textos = {
     llanta: 'Cerchio',
     corona: 'Corona',
     pinon: 'Pignone',
+    pista: 'Pista',
   },
 
   inicio: {
@@ -155,6 +156,7 @@ const it: Textos = {
     entrenoGo: '▶  Allenamento GO',
     guardarStint: 'Salva stint',
     guardarStintSub: (n: number) => `${plural(n, 'giro', 'giri')} · dati dell'auto (facoltativi)`,
+    copiarUltimo: 'Copia il setup dell\'ultimo stint',
     descartar: 'Scarta',
     vozOn: 'Voce ON',
     vozOff: 'Voce OFF',
@@ -312,6 +314,11 @@ const it: Textos = {
     selecciona: (n: number) => `Seleziona 2-4 stint da confrontare (${n} scelti)`,
     stintDe: (fecha: string) => `Stint ${fecha}`,
     compararN: (n: number) => `Confronta ${n} stint`,
+    todas: 'Tutte',
+    mejoresSetups: (pista: string) => `Migliori setup a ${pista}`,
+    nStints: (n: number) => `${n} stint`,
+    sinSetups: 'Ancora nessuno stint con dati dell\'auto su questa pista.',
+    notaSetups: 'Ordinati per giro migliore. Media: la migliore dei suoi stint di 5 giri o più.',
   },
 
   stint: {
