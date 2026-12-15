@@ -18,6 +18,14 @@ para lo importante y `código` para rutas, flags e identificadores.
 
 ---
 
+## [2.7.0] — 2026-12-14
+
+### Añadido
+- **Compartir un stint o una carrera.** Botón **↗ Compartir** en el detalle de un stint (también al comparar varios) y en el de una carrera del histórico. Se elige cómo:
+  - **Imagen**: una tarjeta con el estilo de la app, lista para el grupo del equipo. Del stint, la gráfica con sus vueltas, mejor y media (de cada stint, si se comparan), con fecha, pista y carril; de la carrera, la clasificación (hasta 40 puestos) con vueltas, mejor y media.
+  - **CSV (Excel)**: los datos para abrirlos en Excel, Numbers o Google Sheets. Del stint, fecha, pista, datos del coche y todas las vueltas (una columna por stint al comparar), con mejor, media y número de vueltas; de la carrera, la clasificación completa con mejor, media, tiempo total y mangas. Los tiempos van en segundos con milésimas, y con «;» y coma decimal en los idiomas que la usan, para que Excel lo abra bien a la primera.
+  Se abre el menú de compartir del móvil (WhatsApp, Telegram, correo, Archivos…). La imagen usa `react-native-view-shot`: hace falta compilar la app de nuevo.
+
 ## [2.6.1] — 2026-12-14
 
 ### Corregido

@@ -696,6 +696,24 @@ const it: Textos = {
     leyendaGrafica: 'Linea continua: giro · tratteggiata: media mobile (3)',
   },
 
+  compartir: {
+    boton: 'Condividi',
+    comoImagen: 'Immagine',
+    comoCsv: 'CSV (Excel)',
+    error: 'Impossibile condividere.',
+    noDisponible: 'Questo telefono non permette di condividere file.',
+    colVuelta: 'Giro',
+    colTiempo: 'Tempo (s)',
+    colMejor: 'Migliore (s)',
+    colMedia: 'Media (s)',
+    colVueltas: 'Giri',
+    colPosicion: 'Pos.',
+    colNombre: 'Nome',
+    colTiempoTotal: 'Tempo totale (s)',
+    colMangas: 'Manche',
+    colFecha: 'Data',
+  },
+
   voz: {
     cero: 'zero',
     conexionPerdida: 'Connessione persa',

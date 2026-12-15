@@ -696,6 +696,24 @@ const pt: Textos = {
     leyendaGrafica: 'Linha cheia: volta · tracejada: média móvel (3)',
   },
 
+  compartir: {
+    boton: 'Partilhar',
+    comoImagen: 'Imagem',
+    comoCsv: 'CSV (Excel)',
+    error: 'Não foi possível partilhar.',
+    noDisponible: 'Este telemóvel não permite partilhar ficheiros.',
+    colVuelta: 'Volta',
+    colTiempo: 'Tempo (s)',
+    colMejor: 'Melhor (s)',
+    colMedia: 'Média (s)',
+    colVueltas: 'Voltas',
+    colPosicion: 'Pos.',
+    colNombre: 'Nome',
+    colTiempoTotal: 'Tempo total (s)',
+    colMangas: 'Mangas',
+    colFecha: 'Data',
+  },
+
   voz: {
     cero: 'zero',
     conexionPerdida: 'Ligação perdida',

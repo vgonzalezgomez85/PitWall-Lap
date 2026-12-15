@@ -696,6 +696,24 @@ const ca: Textos = {
     leyendaGrafica: 'Línia contínua: volta · puntejada: mitjana mòbil (3)',
   },
 
+  compartir: {
+    boton: 'Comparteix',
+    comoImagen: 'Imatge',
+    comoCsv: 'CSV (Excel)',
+    error: 'No s\'ha pogut compartir.',
+    noDisponible: 'Aquest mòbil no permet compartir fitxers.',
+    colVuelta: 'Volta',
+    colTiempo: 'Temps (s)',
+    colMejor: 'Millor (s)',
+    colMedia: 'Mitjana (s)',
+    colVueltas: 'Voltes',
+    colPosicion: 'Pos.',
+    colNombre: 'Nom',
+    colTiempoTotal: 'Temps total (s)',
+    colMangas: 'Mànegues',
+    colFecha: 'Data',
+  },
+
   voz: {
     cero: 'zero',
     conexionPerdida: 'Connexió perduda',

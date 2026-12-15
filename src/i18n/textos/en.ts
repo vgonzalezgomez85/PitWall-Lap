@@ -696,6 +696,24 @@ const en: Textos = {
     leyendaGrafica: 'Solid line: lap · dotted: moving average (3)',
   },
 
+  compartir: {
+    boton: 'Share',
+    comoImagen: 'Image',
+    comoCsv: 'CSV (Excel)',
+    error: 'Could not share.',
+    noDisponible: 'This phone cannot share files.',
+    colVuelta: 'Lap',
+    colTiempo: 'Time (s)',
+    colMejor: 'Best (s)',
+    colMedia: 'Average (s)',
+    colVueltas: 'Laps',
+    colPosicion: 'Pos.',
+    colNombre: 'Name',
+    colTiempoTotal: 'Total time (s)',
+    colMangas: 'Heats',
+    colFecha: 'Date',
+  },
+
   voz: {
     cero: 'zero',
     conexionPerdida: 'Connection lost',

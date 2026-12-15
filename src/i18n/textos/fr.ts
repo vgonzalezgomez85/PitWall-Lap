@@ -696,6 +696,24 @@ const fr: Textos = {
     leyendaGrafica: 'Ligne pleine : tour · pointillée : moyenne mobile (3)',
   },
 
+  compartir: {
+    boton: 'Partager',
+    comoImagen: 'Image',
+    comoCsv: 'CSV (Excel)',
+    error: 'Impossible de partager.',
+    noDisponible: 'Ce téléphone ne permet pas de partager des fichiers.',
+    colVuelta: 'Tour',
+    colTiempo: 'Temps (s)',
+    colMejor: 'Meilleur (s)',
+    colMedia: 'Moyenne (s)',
+    colVueltas: 'Tours',
+    colPosicion: 'Pos.',
+    colNombre: 'Nom',
+    colTiempoTotal: 'Temps total (s)',
+    colMangas: 'Manches',
+    colFecha: 'Date',
+  },
+
   voz: {
     cero: 'zéro',
     conexionPerdida: 'Connexion perdue',

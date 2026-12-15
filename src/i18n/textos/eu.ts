@@ -698,6 +698,24 @@ const eu: Textos = {
     leyendaGrafica: 'Lerro jarraitua: itzulia · puntuduna: batez besteko mugikorra (3)',
   },
 
+  compartir: {
+    boton: 'Partekatu',
+    comoImagen: 'Irudia',
+    comoCsv: 'CSV (Excel)',
+    error: 'Ezin izan da partekatu.',
+    noDisponible: 'Mugikor honek ez du fitxategiak partekatzen uzten.',
+    colVuelta: 'Itzulia',
+    colTiempo: 'Denbora (s)',
+    colMejor: 'Onena (s)',
+    colMedia: 'Batez bestekoa (s)',
+    colVueltas: 'Itzuliak',
+    colPosicion: 'Post.',
+    colNombre: 'Izena',
+    colTiempoTotal: 'Denbora osoa (s)',
+    colMangas: 'Mangak',
+    colFecha: 'Data',
+  },
+
   voz: {
     cero: 'zero',
     conexionPerdida: 'Konexioa galdu da',

@@ -1,7 +1,7 @@
 // Detalle de una carrera pasada (clasificación final + datos por
 // participante). Lee del store local — no necesita servidor online.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, Alert, FlatList, StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
@@ -20,6 +20,9 @@ import BackButton from '../ui/BackButton';
 import type { RootStackParamList } from '../navigation';
 import { colors } from '../ui/theme';
 import { fmtTiempo as fmtMs } from '../ui/formatoTiempo';
+import { filasCarrera } from '../data/compartir';
+import { columnasCsv, compartirCsv, compartirImagen, ofrecerCompartir } from '../ui/compartir';
+import { FueraDePantalla, TarjetaCarrera } from '../ui/TarjetaCompartir';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'HistoryDetail'>;
 
@@ -44,6 +47,8 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
   const [ocupado, setOcupado] = useState<ArchivoCarrera | null>(null);
   const [buscando, setBuscando] = useState(false);
   const { t, locale } = useIdioma();
+  /** La tarjeta que se comparte como imagen. */
+  const tarjeta = useRef<View>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -163,12 +168,27 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
   }
 
   const claveGuardada = snap.claveHistorial;
+  const subtitulo = `${snap.format === 'team' ? t.historial.porEquipos : t.historial.individual} · ${formatDate(snap.finishedAt, locale)}`;
+
+  function compartir() {
+    if (!snap) return;
+    const actual = snap;
+    void ofrecerCompartir(t, {
+      imagen: () => compartirImagen(actual.name, tarjeta),
+      csv: () => compartirCsv(
+        actual.name,
+        filasCarrera(actual, formatDate(actual.finishedAt, locale), columnasCsv(t), t.comun.sepDecimal),
+        t.comun.sepDecimal,
+      ),
+    });
+  }
+
   return (
     <View style={styles.root}>
       <BackButton />
       <Text style={styles.title}>{snap.name}</Text>
       <Text style={styles.subtitle}>
-        {snap.format === 'team' ? t.historial.porEquipos : t.historial.individual} · {formatDate(snap.finishedAt, locale)}
+        {subtitulo}
       </Text>
 
       {(snap.resultadosLocalPath || snap.excelPath) && (
@@ -206,6 +226,16 @@ export default function HistoryDetailScreen({ route, navigation }: Props) {
           <Text style={styles.seguimientoBtnText}>{t.historial.verSeguimiento}</Text>
         </TouchableOpacity>
       )}
+
+      {snap.standings.length > 0 && (
+        <TouchableOpacity style={styles.compartirBtn} onPress={compartir}>
+          <Text style={styles.compartirBtnText}>↗ {t.compartir.boton}</Text>
+        </TouchableOpacity>
+      )}
+
+      <FueraDePantalla>
+        <TarjetaCarrera ref={tarjeta} snap={snap} subtitulo={subtitulo} />
+      </FueraDePantalla>
 
       <FlatList
         data={snap.standings}
@@ -262,4 +292,9 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: colors.accent, borderRadius: 8, alignItems: 'center',
   },
   seguimientoBtnText: { color: colors.accent, fontSize: 15, fontWeight: '700' },
+  compartirBtn: {
+    marginTop: 10, paddingVertical: 12, paddingHorizontal: 16,
+    borderWidth: 1, borderColor: '#3a4350', borderRadius: 8, alignItems: 'center',
+  },
+  compartirBtnText: { color: '#cfd5dc', fontSize: 15, fontWeight: '600' },
 });

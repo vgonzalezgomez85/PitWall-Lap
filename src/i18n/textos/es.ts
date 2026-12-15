@@ -695,6 +695,24 @@ const es = {
     leyendaGrafica: 'Línea sólida: vuelta · punteada: media móvil (3)',
   },
 
+  compartir: {
+    boton: 'Compartir',
+    comoImagen: 'Imagen',
+    comoCsv: 'CSV (Excel)',
+    error: 'No se pudo compartir.',
+    noDisponible: 'Este móvil no permite compartir archivos.',
+    colVuelta: 'Vuelta',
+    colTiempo: 'Tiempo (s)',
+    colMejor: 'Mejor (s)',
+    colMedia: 'Media (s)',
+    colVueltas: 'Vueltas',
+    colPosicion: 'Pos.',
+    colNombre: 'Nombre',
+    colTiempoTotal: 'Tiempo total (s)',
+    colMangas: 'Mangas',
+    colFecha: 'Fecha',
+  },
+
   // Frases que se locutan. Cortas: se oyen en pista a cada vuelta.
   voz: {
     // Centésimas "00": en cifra el TTS lo lee como un único cero.

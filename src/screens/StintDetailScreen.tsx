@@ -3,7 +3,7 @@
 // `compareIds`, superpone esos stints en la gráfica y los pone lado a lado
 // en la tabla para comparar.
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput,
   TouchableOpacity, View,
@@ -23,6 +23,9 @@ import type { Textos } from '../i18n';
 import type { RootStackParamList } from '../navigation';
 import { colors } from '../ui/theme';
 import { fmtDiferencia, fmtTiempo as fmt } from '../ui/formatoTiempo';
+import { filasStints } from '../data/compartir';
+import { columnasCsv, compartirCsv, compartirImagen, ofrecerCompartir } from '../ui/compartir';
+import { FueraDePantalla, TarjetaStints } from '../ui/TarjetaCompartir';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'StintDetail'>;
 
@@ -67,6 +70,8 @@ export default function StintDetailScreen({ route, navigation }: Props) {
   const [editing, setEditing] = useState(false);
   const [setup, setSetup] = useState<StintSetup>({});
   const { t, locale } = useIdioma();
+  /** La tarjeta que se comparte como imagen. */
+  const tarjeta = useRef<View>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -123,18 +128,33 @@ export default function StintDetailScreen({ route, navigation }: Props) {
   }));
   const comparing = others.length > 0;
   const filas = tablaVueltaAVuelta(allStints.map(s => s.lapTimes));
+  const titulo = comparing ? t.stint.comparativa : (stintSetupLabel(main.setup) || t.stint.stint);
+  const pista = main.setup.track?.trim();
+  const fecha = formatDate(main.savedAt, locale);
+  const subtitulo = comparing
+    ? t.stint.superpuestos(allStints.length)
+    : [fecha, pista, main.lane != null ? t.comun.carrilMin(main.lane) : null]
+      .filter(Boolean).join(' · ');
+
+  function compartir() {
+    void ofrecerCompartir(t, {
+      imagen: () => compartirImagen(titulo, tarjeta),
+      csv: () => compartirCsv(
+        comparing ? titulo : `${titulo} ${fecha}`,
+        filasStints(allStints.map(s => ({
+          etiqueta: seriesLabel(s, t, locale), fecha: formatDate(s.savedAt, locale),
+          setup: s.setup, lapTimes: s.lapTimes, bestMs: s.bestMs, avgMs: s.avgMs,
+        })), columnasCsv(t), t.comun.sepDecimal),
+        t.comun.sepDecimal,
+      ),
+    });
+  }
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: 32 }}>
       <BackButton />
-      <Text style={styles.title}>
-        {comparing ? t.stint.comparativa : (stintSetupLabel(main.setup) || t.stint.stint)}
-      </Text>
-      <Text style={styles.subtitle}>
-        {comparing
-          ? t.stint.superpuestos(allStints.length)
-          : `${formatDate(main.savedAt, locale)}${main.lane != null ? ` · ${t.comun.carrilMin(main.lane)}` : ''}`}
-      </Text>
+      <Text style={styles.title}>{titulo}</Text>
+      <Text style={styles.subtitle}>{subtitulo}</Text>
 
       <LapChart series={series} />
 
@@ -157,6 +177,10 @@ export default function StintDetailScreen({ route, navigation }: Props) {
         })}
       </View>
       <Text style={styles.note}>{t.stint.consistencia}</Text>
+
+      <TouchableOpacity style={styles.editBtn} onPress={compartir}>
+        <Text style={styles.editBtnText}>↗ {t.compartir.boton}</Text>
+      </TouchableOpacity>
 
       {/* Datos del coche y acciones ANTES de la tabla vuelta a vuelta: con una
           tanda larga, al final quedaban muy abajo y parecía que no había botón
@@ -227,6 +251,19 @@ export default function StintDetailScreen({ route, navigation }: Props) {
           <Text style={styles.note}>{t.stint.notaVueltaAVuelta}</Text>
         </>
       )}
+
+      <FueraDePantalla>
+        <TarjetaStints
+          ref={tarjeta}
+          titulo={titulo}
+          subtitulo={subtitulo}
+          stints={allStints.map((s, i) => ({
+            etiqueta: seriesLabel(s, t, locale),
+            color: PALETTE[i % PALETTE.length] ?? colors.accent,
+            lapTimes: s.lapTimes, bestMs: s.bestMs, avgMs: s.avgMs,
+          }))}
+        />
+      </FueraDePantalla>
 
       <Modal visible={editing} transparent animationType="fade"
         onRequestClose={() => setEditing(false)}>

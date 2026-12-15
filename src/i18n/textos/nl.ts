@@ -696,6 +696,24 @@ const nl: Textos = {
     leyendaGrafica: 'Doorlopende lijn: ronde · stippellijn: voortschrijdend gemiddelde (3)',
   },
 
+  compartir: {
+    boton: 'Delen',
+    comoImagen: 'Afbeelding',
+    comoCsv: 'CSV (Excel)',
+    error: 'Delen is niet gelukt.',
+    noDisponible: 'Deze telefoon kan geen bestanden delen.',
+    colVuelta: 'Ronde',
+    colTiempo: 'Tijd (s)',
+    colMejor: 'Beste (s)',
+    colMedia: 'Gemiddelde (s)',
+    colVueltas: 'Ronden',
+    colPosicion: 'Pos.',
+    colNombre: 'Naam',
+    colTiempoTotal: 'Totale tijd (s)',
+    colMangas: 'Heats',
+    colFecha: 'Datum',
+  },
+
   voz: {
     cero: 'nul',
     conexionPerdida: 'Verbinding verbroken',
