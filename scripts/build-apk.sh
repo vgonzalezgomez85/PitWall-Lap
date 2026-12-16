@@ -71,7 +71,7 @@ ls -lh "$OUT"
 echo "sha256: $(shasum -a 256 "$OUT" | cut -d' ' -f1)"
 
 # ── Publicar en la carpeta de la web (sin desplegar) ──────────────────────────
-LANDING="${LANDING_DIR:-$HOME/PitWall Landing}"
+LANDING="${LANDING_DIR:-$HOME/Proyectos/PitWall Landing}"
 # Un APK con el relé es de pruebas: nunca va a la web.
 if [ "$LANDING" != "-" ] && [ -d "$LANDING" ] && [ -z "${EXPO_PUBLIC_RADIO_RELAY_URL:-}" ]; then
   WEB="$LANDING/software/pitwall-lap"
